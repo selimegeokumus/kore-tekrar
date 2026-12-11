@@ -80,8 +80,6 @@ nav.sekme a:active{background:var(--vk1z)}
 .gun{padding-bottom:1.125rem;border-bottom:1.5px solid var(--cizgi);display:block;color:inherit;text-decoration:none}
 .gun .anlam{font-size:1.25rem;font-weight:700;margin:.875rem 0 .25rem}
 .gun .ko{margin:0}
-.hakim{margin-top:1.375rem;display:grid;grid-template-columns:auto 1fr auto;gap:8px 12px;align-items:center;font-size:.9375rem;font-variant-numeric:tabular-nums}
-.cubuk{height:8px;background:var(--cizgi);border-radius:4px;overflow:hidden}.cubuk i{display:block;height:100%}
 .ozet{border:1.5px solid var(--cizgi);border-radius:12px;padding:.875rem 1rem;margin-top:1.25rem}
 .ozet p{margin:0 0 .25rem}
 
@@ -160,11 +158,10 @@ nav.sekme a:active{background:var(--vk1z)}
 .secim button{flex:1;min-height:44px;border:0;background:none;color:var(--murekkep);font:700 .9375rem var(--ui);padding:0 .5rem}
 .secim button[aria-pressed=true]{background:var(--murekkep);color:var(--kagit)}
 .bolum{font-size:.8125rem;color:var(--soluk);font-weight:700;margin:1rem 0 .25rem}
-.unite{display:grid;grid-template-columns:44px 1fr auto;gap:4px 12px;align-items:center;padding:11px 0;border-bottom:1.5px solid var(--cizgi);text-decoration:none;color:inherit;min-height:56px}
+.unite{display:grid;grid-template-columns:44px 1fr;gap:4px 12px;align-items:center;padding:11px 0;border-bottom:1.5px solid var(--cizgi);text-decoration:none;color:inherit;min-height:56px}
 .unite .no{font:700 .9375rem var(--ui);color:var(--vk1);font-variant-numeric:tabular-nums}
 .unite.vk2 .no{color:var(--vk2y)}
 .unite .bas{font:600 1.0625rem/1.35 var(--ui)} .unite small{grid-column:2;color:var(--soluk);font-size:.8125rem}
-.unite b{font-size:.875rem;font-variant-numeric:tabular-nums} .unite b.zayif{color:var(--muhur)}
 .unite.secili{box-shadow:inset 4px 0 0 var(--vk1);padding-left:10px}
 .unite.vk2.secili{box-shadow:inset 4px 0 0 var(--vk2)}
 

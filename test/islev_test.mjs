@@ -26,11 +26,9 @@ dogru(await s.isVisible('nav.sekme'), 'yeniden açınca paket IndexedDB\'den oku
 
 // 2. Otomatik kayıt
 await s.goto(S.url + '#/ayarlar'); await bekle(300);
-await s.fill('input[data-d=sinavTarihi]', '2027-05-15');
-await s.dispatchEvent('input[data-d=sinavTarihi]', 'change');
 await s.click('[data-a=boyut][data-v="2"]');
 await s.reload(); await bekle(400);
-dogru(await s.inputValue('input[data-d=sinavTarihi]') === '2027-05-15', 'sınav tarihi kalıcı');
+dogru(await s.isHidden('input[data-d=sinavTarihi]') && !/dikte/i.test(await s.textContent('#ekran')), 'sınav tarihi ve dikte ayarı yok');
 dogru(await s.isHidden('select[data-d=gunluk]'), 'günlük süre ayarı yok');
 dogru(await s.getAttribute('[data-a=boyut][data-v="2"]', 'aria-pressed') === 'true', 'metin boyutu kalıcı');
 
@@ -47,8 +45,8 @@ await s.click('[data-a=yedekYukle]');
 dogru(/Yüklenemedi/.test(await s.textContent('#yedek-durum')), 'bozuk yedek reddedildi');
 await s.fill('#yedek-metin', JSON.stringify(y));
 await s.click('[data-a=yedekYukle]'); await bekle(300);
-const birles = await s.evaluate(() => [!!Depo.D.srs['w:test'], Depo.D.ayar.sinavTarihi]);
-dogru(birles[0] && birles[1] === '2027-05-15', 'yedek birleştirildi, mevcut ayar korundu');
+const birles = await s.evaluate(() => [!!Depo.D.srs['w:test'], Depo.D.ayar.boyut]);
+dogru(birles[0] && birles[1] === 2, 'yedek birleştirildi, mevcut ayar korundu');
 
 // 4. Çekim motoru uygulama içinde de kitap testlerini geçiyor
 const motor = await s.evaluate(() => [Veri.motorTamam, Veri.motorHata.length, Veri.P.ornekler.filter(l => l.sozluk_bicimi && l.yol).length, Veri.P.cekim.filter(t => t.ok).length]);

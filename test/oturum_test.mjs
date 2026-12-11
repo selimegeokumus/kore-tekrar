@@ -34,7 +34,17 @@ export default async function ({ s, S, bekle, dogru }) {
 
   await s.goto(S.url + '#/bugun'); await bekle(300);
   const kat = await s.evaluate(() => Array.from(document.querySelectorAll('[data-a=kat]')).map(b => b.dataset.v).join(','));
-  dogru(kat === 'karisik,g,w,d,k' || kat === 'karisik,g,w,d', 'Tekrar: kategoriler ' + kat + ' (Hangul ve kitap MP3 yok)');
+  dogru(kat === 'karisik,g,w,d', 'Tekrar: kategoriler ' + kat + ' (dikte, Hangul, kitap MP3 yok)');
+  dogru(await s.evaluate(() => !document.querySelector('.hakim, .cubuk') && !/Sınava/.test(document.getElementById('ekran').textContent)), 'Tekrar: hâkimiyet çubukları ve sınav sayacı yok');
+  // Yanlış yapılmadıysa "Kaydet ve çık" özet göstermez: hiç çözmeden ve 1 doğruyla
+  await s.click('[data-a=kat][data-v=w]'); await bekle(300);
+  dogru(await s.evaluate(() => document.querySelector('.oturum-ust small').textContent === ''), 'hiç cevap yokken sayaç boş');
+  await s.click('[data-a=kaydetCik]'); await bekle(300);
+  dogru(await s.evaluate(() => location.hash === '#/bugun' && !document.querySelector('.ozet')), 'hiç çözmeden Kaydet ve çık: özet yok');
+  await s.click('[data-a=kat][data-v=w]'); await bekle(300);
+  await coz(1, false); await s.click('[data-a=kaydetCik]'); await bekle(300);
+  dogru(await s.evaluate(() => location.hash === '#/bugun' && !document.querySelector('.ozet')), '1 doğru, yanlış yok: özet yok');
+  await s.evaluate(() => { Object.keys(Depo.D.srs).forEach(k => { if (k.startsWith('w:')) delete Depo.D.srs[k]; }); Depo.D.log = []; Depo.kaydet(); });
   dogru(await s.isVisible('.bos-kat'), 'Yanlışlarım boşken açıklama kartı');
   dogru(await s.evaluate(() => { const g = document.querySelector('.gun'); return g && g.querySelector('.wg') && g.querySelector('.ko .hedef') && /çeviri/.test(g.textContent) && g.querySelector('.kaynak'); }), 'günün eki: ek, Türkçesi, kitap cümlesi, Türkçe çevirisi (işaretli), kaynak');
   dogru(await s.evaluate(() => !document.querySelector('.serit') && !/ dk/.test(document.getElementById('ekran').textContent)), 'günlük şerit / dakika hedefi yok');
@@ -74,7 +84,7 @@ export default async function ({ s, S, bekle, dogru }) {
     const soz = en => en.toLowerCase().replace(/\([^)]*\)/g, ' ').replace(/^to /, '').split(/[^a-z']+/).filter(x => x.length > 2 && !/^(the|and|for|someone|something|one's|with)$/.test(x));
     let kotu = 0, ayniUnite = 0;
     for (let n = 0; n < 300; n++) {
-      Depo.D.oturum = null; const o = App.olustur(null, 'w'); const q = o.sorular[0], w = Veri.W[q.key];
+      Depo.D.oturum = null; const o = App.olustur('w'); const q = o.sorular[0], w = Veri.W[q.key];
       q.sec.forEach(i => { const v = Veri.P.kelimeler[i]; if (v.i === w.i) return; if (/^to /.test(v.en) !== /^to /.test(w.en) || soz(v.en).some(x => soz(w.en).includes(x))) kotu++; if (v.kitap === w.kitap && v.ilk === w.ilk) ayniUnite++; });
     }
     return [kotu, ayniUnite];
@@ -83,7 +93,7 @@ export default async function ({ s, S, bekle, dogru }) {
   // Görülmeyenler öne: 1000 kelimeyi "bugün görüldü" yap, kalanlardan gelmeli
   const gor = await s.evaluate(() => {
     const W = Veri.P.kelimeler, gun = App.gunNo(); W.slice(0, 1000).forEach(w => { Depo.D.srs[w.key] = { k: 3, n: 1, d: gun + 4, s: Date.now() }; });
-    const o = App.olustur(null, 'w'); return o.sorular.filter(q => Veri.W[q.key].i >= 1000).length;
+    const o = App.olustur('w'); return o.sorular.filter(q => Veri.W[q.key].i >= 1000).length;
   });
   dogru(gor >= 18, `en uzun süredir görülmeyenler öne: 20 sorunun ${gor}'i hiç görülmeyen 126 kelimeden`);
   // Üslup farkı kabul: kitapta 가요 iken 갑니다
@@ -142,18 +152,18 @@ export default async function ({ s, S, bekle, dogru }) {
   dogru(await s.evaluate(n => Object.keys(Depo.D.yanlis).length === n && location.hash === '#/oturum', yn), 'bir kez doğru: henüz çıkmadı, sorular yeniden geliyor');
   await bitir(false);
   dogru(await s.evaluate(() => Object.keys(Depo.D.yanlis).length === 0 && location.hash === '#/bugun'), 'iki kez üst üste doğru: hepsi çıktı, liste boşalınca Tekrar ekranına dönüldü');
-  dogru(/Yanlışlarım'dan çıktı/.test(await s.textContent('.ozet')), 'özet: "Yanlışlarım\'dan çıktı"');
+  dogru(await s.evaluate(() => !document.querySelector('.ozet')), 'hepsi doğru: özet yok');
 
   // Karışık
   await s.goto(S.url + '#/bugun'); await bekle(300);
   await s.click('[data-a=kat][data-v=karisik]'); await bekle(300);
-  const kr = await s.evaluate(() => { const L = Depo.D.oturum.sorular; return [L.length, new Set(L.map(q => q.tip)).size, L.every(q => /^(g|w|d|k):/.test(q.key))]; });
-  dogru(kr[0] >= 20 && kr[0] <= 23 && kr[1] >= 4 && kr[2], `Karışık: ilk grup ${kr[0]} soru (20 + karıştırılan ikizler), ${kr[1]} tip, Hangul/MP3 yok`);
+  const kr = await s.evaluate(() => { const L = Depo.D.oturum.sorular; return [L.length, new Set(L.map(q => q.tip)).size, L.every(q => /^(g|w|d):/.test(q.key))]; });
+  dogru(kr[0] >= 20 && kr[0] <= 23 && kr[1] >= 4 && kr[2], `Karışık: ilk grup ${kr[0]} soru (20 + karıştırılan ikizler), ${kr[1]} tip, dikte/Hangul/MP3 yok`);
   await coz(25, false);
   dogru(await s.evaluate(() => location.hash === '#/oturum' && Depo.D.oturum.top === 25 && !!App.oturumSoru()), 'Karışık: 25 cevaptan sonra da sürüyor');
   await s.click('[data-a=kaydetCik]'); await bekle(200);
   dogru(await s.evaluate(() => Object.entries(Depo.D.srs).filter(([k]) => k !== 'w:test').every(([, x]) => x.d - App.gunNo() >= 1 && x.d - App.gunNo() <= 30)), 'Leitner: sonraki tarih 1–30 gün içinde');
   await s.goto(S.url + '#/u/VK2/3-3/gramer/0'); await bekle(300);
-  await s.click('[data-a=uniteCalis]'); await bekle(300);
-  dogru(await s.evaluate(() => Depo.D.oturum.kapsam === 'VK2 3-3' && Depo.D.oturum.sorular.length >= 10), 'Bu üniteyi çalış: yalnızca o üniteden');
+  dogru(await s.evaluate(() => !document.querySelector('[data-a=uniteCalis], .hakim') && !/hâkimiyet/i.test(document.getElementById('ekran').textContent) && !document.querySelector('.unite b')), 'Kitap: "Bu üniteyi çalış" ve ünite hâkimiyeti yok');
+  await s.screenshot({ path: ekran('kitap-unite') });
 }

@@ -6,7 +6,6 @@ var App = (function () {
     ayar: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>',
     bayrak: '<path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><path d="M4 22v-7"/>',
     kapat: '<path d="M18 6 6 18M6 6l12 12"/>',
-    ses: '<path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M19 5a10 10 0 0 1 0 14"/>',
     geri: '<path d="m15 18-6-6 6-6"/>'
   };
   function ikon(ad, b) { b = b || 22; return '<svg width="' + b + '" height="' + b + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + IK[ad] + '</svg>'; }
@@ -213,21 +212,16 @@ var App = (function () {
   };
 
   // ——— Ayarlar (bölüm 5) ———
-  function sesVarMi() { return 'speechSynthesis' in window && speechSynthesis.getVoices().some(function (v) { return /^ko/i.test(v.lang); }); }
-  A.sesVarMi = sesVarMi;
   ekranlar.ayarlar = function () {
     var P = Veri.P, ay = D.ayar, acikR = D.rapor.filter(function (r) { return !r.onay; });
     ciz('<div class="ekran">' +
       '<div class="ust"><a href="#/bugun" class="acik sade">← Tekrar</a></div><h1>Ayarlar</h1>' +
       '<div style="margin-top:12px">' +
-      '<label class="ayar"><span>Sınav tarihi</span><input type="date" data-d="sinavTarihi" value="' + esc(ay.sinavTarihi) + '"></label>' +
       '<div class="ayar"><span id="boy-e">Metin boyutu</span><span class="boyut" role="group" aria-labelledby="boy-e">' + ['A−', 'A', 'A+'].map(function (t, i) { return '<button type="button" data-a="boyut" data-v="' + i + '" aria-pressed="' + (ay.boyut === i) + '">' + t + '</button>'; }).join('') + '</span></div>' +
       '<div class="ayar"><span id="tr-e">Türkçe kelime anlamı</span><button class="anahtar" type="button" role="switch" data-a="trAc" aria-checked="' + ay.tr + '" aria-labelledby="tr-e"></button></div>' +
       '<div class="ayar"><span>Kitap paketi</span><small>' + (P ? 'Yüklü · ' + P.sayilar.cumleler.toLocaleString('tr-TR') + ' cümle' : 'Yüklü değil') + '</small></div>' +
       '<button class="ayar acik sade" type="button" data-a="paketPencere" style="width:100%;color:inherit;font:inherit"><span>Paketleri yeniden indir</span><small>Şifreyle, güncel sürüm</small></button>' +
       (P ? '<div class="ayar"><span>Çekim motoru</span><small>' + (Veri.motorTamam ? 'Kitap testleri geçti · çekim alıştırması açık' : 'Kitap testleri geçmedi · çekim alıştırması kapalı') + '</small></div>' : '') +
-      '<div class="ayar"><span>Korece ses (dikte)</span><small id="ses-durum">' + (sesVarMi() ? 'Var · bilgisayar sesi' : 'Bu cihazda Korece ses yok') + '</small></div>' +
-      (sesVarMi() ? '' : '<p class="not" id="ses-yonerge">Bu cihazda Korece ses yok: Ayarlar → Erişilebilirlik → Seslendirilen İçerik → Sesler → Korece. Ses yokken dikte soruları sorulmaz.</p>') +
       '<button class="ayar acik sade" type="button" data-a="yedekAl" style="width:100%;color:inherit;font:inherit"><span>Yedek al</span><small>Panoya kopyalar</small></button>' +
       '<button class="ayar acik sade" type="button" data-a="yedekYukleAc" style="width:100%;color:inherit;font:inherit"><span>Yedek yükle</span><small>Yapıştır, doğrula, birleştir</small></button>' +
       '</div>' +
@@ -259,7 +253,6 @@ var App = (function () {
     if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(metin).then(function () { bildir(tamam); }, eski);
     else eski();
   }
-  A.kopyala = kopyala;
   eylem.yedekAl = function () {
     var m = Depo.yedekMetni();
     kopyala(m, 'Yedek kopyalandı');
@@ -291,8 +284,7 @@ var App = (function () {
       if (d === 'paket' && el.files && el.files[0]) {
         var dur = document.getElementById('paket-durum');
         paketYukle(el.files[0], function (m) { if (dur) dur.textContent = m; });
-      } else if (d === 'sinavTarihi') { D.ayar.sinavTarihi = el.value; Depo.kaydet(); bildir('Sınav tarihi kaydedildi'); }
-      else if (A.degisim) A.degisim(el, e);
+      } else if (A.degisim) A.degisim(el, e);
     });
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape') kapatPencere(); });
     window.addEventListener('hashchange', rota);
@@ -305,7 +297,6 @@ var App = (function () {
     olaylar();
     if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(function () {});
     if ('serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register('sw.js').catch(function () {});
-    if ('speechSynthesis' in window) speechSynthesis.onvoiceschanged = function () { var s = document.getElementById('ses-durum'); if (s) rota(); };
     var not = document.getElementById('ust-not');
     if (!standalone() && !D.ayar.anaEkran) {
       not.hidden = false; not.className = 'not-satir';
@@ -318,8 +309,7 @@ var App = (function () {
   eylem.notKapat = function () { D.ayar.anaEkran = true; Depo.kaydet(); document.getElementById('ust-not').hidden = true; };
 
   A.ekranlar = ekranlar; A.eylem = eylem; A.esc = esc; A.ikon = ikon; A.etiket = etiket; A.kaynak = kaynak; A.cumle = cumle; A.wg = wg;
-  A.cevirmeBtn = cevirmeBtn; A.anlam = anlam; A.bayrak = bayrak; A.bildir = bildir; A.pencere = pencere; A.kapatPencere = kapatPencere; A.onay = onay;
+  A.cevirmeBtn = cevirmeBtn; A.anlam = anlam; A.bayrak = bayrak; A.bildir = bildir; A.onay = onay;
   A.rota = rota; A.ciz = ciz; A.gunNo = gunNo; A.gunStr = gunStr; A.karistir = karistir; A.nfc = nfc; A.esit = esit; A.bolumAd = bolumAd;
-  A.standalone = standalone; A.D = function () { return D; };
   return A;
 })();

@@ -37,7 +37,7 @@ export default async function ({ s, S, bekle, dogru }) {
       (Veri.WU[u] || []).slice(0, 4).forEach(w => { d.srs[w.key] = { k: 2, n: 2, d: 0, s: 1 }; });
       Depo.kaydet();
     }, [unite, b]);
-    await s.evaluate(u => App.uniteOturumu(u), unite); await bekle(250);
+    await s.evaluate(() => { Depo.D.oturum = App.olustur('karisik'); Depo.kaydet(); location.hash = '#/oturum'; App.rota(); }); await bekle(250);
     let i = 0;
     while (i < 12 && await s.evaluate(() => location.hash === '#/oturum' && !!Depo.D.oturum && Depo.D.oturum.i < Depo.D.oturum.sorular.length)) {
       await cevapla(); i++;

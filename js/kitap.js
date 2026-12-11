@@ -31,14 +31,6 @@
   }
   A.gKaynak = sayfaKaynak;
 
-  // Ünite hâkimiyeti: o ünitedeki son 20 denemenin doğru oranı (bölüm 0.7)
-  A.hakim = function (filtre, n) {
-    var L = Depo.D.log, say = 0, d = 0;
-    for (var i = L.length - 1; i >= 0 && say < (n || 20); i--) if (filtre(L[i][2])) { say++; d += L[i][3]; }
-    return say ? Math.round(d * 100 / say) : null;
-  };
-  function yuzde(p) { return p == null ? '<b>—</b>' : '<b' + (p < 60 ? ' class="zayif"' : '') + '>' + p + '%</b>'; }
-  A.yuzde = yuzde;
 
   // ——— hece ayrışması (bölüm 6): Unicode ile harflere ayırıp yeniden birleştirir ———
   var DEGISIM = { 'ㄷ': 'Son ㄷ, ㄹ olur', 'ㅂ': 'ㅂ düşer, yerine 우 gelir', 'ㅅ': 'ㅅ düşer', 'ㅎ': 'ㅎ düşer', 'ㅡ': 'ㅡ düşer', '르': '르, ㄹ + 라/러 olur', 'ㄹ': 'ㄹ düşer' };
@@ -47,7 +39,6 @@
     if (e.t === 'E') return '-(으)' + e.e;
     return '-' + e.e;
   }
-  A.ekAd = ekAd;
   A.sahne = function (sozluk, ek, hedef) {
     var z = Motor.iz(sozluk, ek);
     if (!z) return '';
@@ -90,8 +81,7 @@
       }
       var alt = u.hangul ? u.ham.islev : u.ozet ? 'Bölüm tekrarı: dinleme ve kelimeler' : u.g.map(function (g) { return g.yapi; }).join(' · ');
       var bas = u.ozet ? u.unite : u.ham.baslik_ko;
-      var p = A.hakim(function (k) { return k === u.k; });
-      s += '<a class="unite ' + kitap.toLowerCase() + (u.k === secili ? ' secili" aria-current="page' : '') + '" href="#/u/' + kitap + '/' + u.unite + '"><span class="no">' + esc(u.ozet ? u.unite.split('-')[0] : u.unite) + '</span><span class="bas ko" style="font-size:1.0625rem">' + esc(bas) + '</span>' + yuzde(p) + '<small>' + esc(alt) + '</small></a>';
+      s += '<a class="unite ' + kitap.toLowerCase() + (u.k === secili ? ' secili" aria-current="page' : '') + '" href="#/u/' + kitap + '/' + u.unite + '"><span class="no">' + esc(u.ozet ? u.unite.split('-')[0] : u.unite) + '</span><span class="bas ko" style="font-size:1.0625rem">' + esc(bas) + '</span><small>' + esc(alt) + '</small></a>';
     });
     return s + '</div>';
   }
@@ -111,7 +101,6 @@
     var h = enAlan(c);
     return '<div class="ornek" data-k="c:' + esc(c.id) + '"' + (ek || '') + '><p class="ko"' + (h ? ' role="button" tabindex="0" data-a="satir" aria-expanded="false"' : '') + '>' + A.cumle(c.ko, hedefler) + (h ? '<br>' + h : '') + '</p>' + A.kaynak(c) + '</div>';
   }
-  A.satir = satir;
   E.satir = function (el) {
     var e = el.querySelector('.en'); if (!e) return;
     e.hidden = !e.hidden; el.setAttribute('aria-expanded', String(!e.hidden));
@@ -162,7 +151,6 @@
     });
     return s + '</section>';
   }
-  A.gramerKart = gramerKart;
 
   function kelimeler(u) {
     var W = Veri.WU[u.k] || [];
@@ -238,9 +226,6 @@
     var h = '<div class="ekran ' + u.kitap.toLowerCase() + '"><div class="ust"><a href="#/kitap/' + u.kitap + '" class="acik sade tek-dar">← ' + u.kitap + '</a>' + A.etiket(u.kitap, u.k) + '</div>';
     h += '<h1 class="baslik ko" data-k="u:' + esc(u.k) + '"' + (bas ? ' data-c="' + esc(bas.id) + '"' : '') + '>' + esc(bas ? bas.ko : u.ham ? u.ham.baslik_ko : u.unite) + '</h1>';
     h += '<p class="kaynak">' + (u.ham ? esc(u.ham.baslik_en) + ' (kitabın İngilizcesi) · ' + esc(u.ham.islev) : 'Bölüm tekrarı') + (bas ? ' · ünite başlığı, s. ' + bas.sayfa : '') + '</p>';
-    var pr = A.hakim(function (k) { return k === u.k; });
-    h += '<div class="hakim" style="grid-template-columns:1fr auto;margin-top:.75rem"><span>Ünite hâkimiyeti <small class="kaynak">(son denemelerin doğru oranı)</small></span>' + yuzde(pr) + '</div>';
-    h += '<button class="buton ikinci" type="button" data-a="uniteCalis" data-v="' + esc(u.k) + '" style="margin-top:.75rem">Bu üniteyi çalış</button>';
     h += '<div class="sekmeler" role="tablist" aria-label="Ünite bölümleri">' + SEK.map(function (x) { return '<button type="button" role="tab" data-a="uSekme" data-v="#/u/' + u.kitap + '/' + u.unite + '/' + x[0] + '"' + (x[0] === sek ? ' aria-current="page" aria-selected="true"' : ' aria-selected="false"') + '>' + x[1] + '</button>'; }).join('') + '</div>';
     if (u.hangul) h += hangul(u, sek);
     else if (sek === 'gramer') {
@@ -257,7 +242,6 @@
     }
   };
   E.uSekme = function (el) { history.replaceState(null, '', el.dataset.v); A.rota(); var s = document.querySelector('.sag'); if (s) s.scrollTop = 0; };
-  E.uniteCalis = function (el) { if (A.uniteOturumu) A.uniteOturumu(el.dataset.v); };
   document.addEventListener('keydown', function (e) {
     var t = e.target;
     if ((e.key === 'Enter' || e.key === ' ') && t.getAttribute && t.getAttribute('role') === 'button' && t.dataset.a) { e.preventDefault(); t.click(); }

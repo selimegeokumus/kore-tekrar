@@ -5,7 +5,7 @@ var Depo = (function () {
   function bos() {
     return {
       v: 1, guncel: 0,
-      ayar: { sinavTarihi: '', boyut: 1, tr: true, klavye: false, anaEkran: false },
+      ayar: { boyut: 1, tr: true, klavye: false, anaEkran: false },
       srs: {}, log: [], yanlis: {}, oturum: null, rapor: [],
       sinav: { denemeler: [] }
     };

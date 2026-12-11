@@ -138,3 +138,10 @@ Tek kaynak: `TOPIK_proje_bilgi_paketi.md`. Bölüm 0 kuralları her şeyden önc
 - **"Kaydet ve çık"** soru ekranının üstünde (yanında "28 soru · 25 doğru"). Basınca Tekrar ekranına dönülür ve bir kez kısa özet görünür: kaç soru, kaç doğru, Yanlışlarım'a kaç tane eklendi (çıkan varsa o da).
 - **Kaldırılanlar**: "Yarım kalan tekrar silinsin…" uyarısı (başka kategoriye basınca doğrudan başlar), "Devam et (i/n)" butonu, "20 soru daha", "Tur bitti" ekranı, i/n sayacı ve ilerleme çubuğu, "tur" geçen yazılar. Yanlış yapılan soru artık 4 soru sonra bir kez daha gelir ("birkaç soru sonra").
 - Her cevap anında kaydedilir (sayfa yenilenince kaldığı sorudan sürer). Testler güncellendi, hepsi **geçti**. Yayın JS 85,3 KB.
+
+## Ek: Özet yalnız yanlışta; dikte, hâkimiyet, sınav sayacı, "Bu üniteyi çalış" kaldırıldı (tamam)
+
+- **"Kaydet ve çık" özeti** artık yalnızca oturumda en az bir yanlış varsa çıkar ve Tekrar ekranının en üstünde görünür. "0 soru Yanlışlarım'a eklendi" gibi sıfır satırlar yazılmaz. Soru ekranındaki sayaç ilk cevaptan önce boş durur.
+- **Kaldırılanlar** (kullanıcı kararı): Dikte kategorisi ve soru tipi (cihaz sesi, Ayarlar'daki Korece ses satırı); Tekrar'daki VK1/VK2 hâkimiyet çubukları; "Sınava N gün" sayacı ve Ayarlar'daki sınav tarihi; Kitap'taki "Bu üniteyi çalış", ünite hâkimiyeti ve ünite listesindeki yüzdeler. Eski kayıtlardaki dikte yanlışları Yanlışlarım'dan temizlenir; kayıtlı yarım oturumda dikte sorusu varsa atlanır.
+- **Kod artıkları**: `o.sonuc`, `kapsam` (ünite oturumu), `birim`, `A.hakim/yuzde/uniteOturumu/sesVarMi/doldur/ekAd/gramerKart/satir/kopyala/standalone/pencere/kapatPencere/D` dışa açımları. Günlükteki 3. alan boş yazılır (yedek biçimi aynı).
+- Karışık sırası artık 7'lik: gramer 3, kelime 3, diyalog 1. Testler güncellendi, hepsi **geçti**. Yayın JS 85,3 → 81,2 KB.

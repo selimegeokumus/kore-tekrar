@@ -26,9 +26,9 @@ Bu dosya, projeye yeni bir Claude oturumunda kaldığı yerden devam etmek için
 - `app.js`: yönlendirme (`#/bugun` = Tekrar, `#/kitap`, `#/u/…`, `#/sinav/…`, `#/yanlislar`, `#/oturum`, `#/ayarlar`), ilk açılış (şifreyle paket indirme `paketIndir`, dosyadan yükleme yedek yol), Ayarlar, hata bildir, `data-a` olay delegasyonu (`App.eylem`).
 - `depo.js`: localStorage `koreTekrar` `{v:1, ayar, srs, log, yanlis, oturum, rapor, sinav:{denemeler}}`; IndexedDB `kore-tekrar` › `kv` (`paket`, `topik`). Yedek al/yükle/birleştir.
 - `veri.js`: paketi indeksler (`Veri.U, G, Gl, C, W, D …`).
-- `oturum.js`: Tekrar ekranı (günün eki, Yanlışlarım kartı, kategoriler `KAT`: karisik/g/w/d/k), oturum motoru, soru tipleri, Yanlışlarım (`A.yanlisEkle`, iki kez üst üste doğru → çıkar), Yanlışlarım listesi.
-  - Soru tipleri: gramer `bo` boşluk, `ck` çekim, `tb` kitap tablosu, `tp` Tip cümlesi, `ay` ayırt etme; kelime `km` Korece→anlam, `kr` anlam→Korece (4 şık), `ak` yazarak; `sr` diyalog sıralama; `dk` dikte (cihaz sesi); `ts` resmî okuma sorusu (yalnız Yanlışlarım'da).
-  - Seçim: önce vadesi gelenler (Leitner 1-2-4-7-15-30, 20'lik grubun en çok yarısı; oturum sınırsız, liste bitince `doldur` yeni grup ekler, "Kaydet ve çık" özeti Tekrar ekranında), sonra hiç/en uzun süredir görülmeyenler. Üslup farkı (-아/어요 ↔ -ㅂ/습니다) `Motor.bul` ile kabul.
+- `oturum.js`: Tekrar ekranı (günün eki, Yanlışlarım kartı, kategoriler `KAT`: karisik/g/w/d), oturum motoru, soru tipleri, Yanlışlarım (`A.yanlisEkle`, iki kez üst üste doğru → çıkar), Yanlışlarım listesi.
+  - Soru tipleri: gramer `bo` boşluk, `ck` çekim, `tb` kitap tablosu, `tp` Tip cümlesi, `ay` ayırt etme; kelime `km` Korece→anlam, `kr` anlam→Korece (4 şık), `ak` yazarak; `sr` diyalog sıralama; `ts` resmî okuma sorusu (yalnız Yanlışlarım'da).
+  - Seçim: önce vadesi gelenler (Leitner 1-2-4-7-15-30, 20'lik grubun en çok yarısı; oturum sınırsız, liste bitince `doldur` yeni grup ekler; "Kaydet ve çık" özeti yalnız yanlış varsa Tekrar ekranının başında), sonra hiç/en uzun süredir görülmeyenler. Üslup farkı (-아/어요 ↔ -ㅂ/습니다) `Motor.bul` ile kabul.
 - `kitap.js`: Kitap sekmesi, gramer kartları, hece animasyonu (`A.sahne`), karıştırma setleri `SETLER`.
 - `sinav.js`: 12 resmî TOPIK II sınavı (35…102), soru kâğıdı + zamanlayıcı + puan, geçmiş (`d.gecmis`), soru türü dökümü; yalnızca **okuma** yanlışları Yanlışlarım'a düşer.
 - `motor.js`: Hangul çekim motoru (Node'da da `require` edilir).
