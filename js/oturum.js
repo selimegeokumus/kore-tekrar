@@ -183,10 +183,20 @@
     var L = D().log.filter(function (l) { return K[3].indexOf(l[1].charAt(0)) >= 0; }).slice(-100);
     return L.length < 5 ? null : Math.round(L.reduce(function (t, l) { return t + l[3]; }, 0) / L.length * 100);
   }
+  // Günün eki: her gün sıradaki gramer (81 günde bir tur), kitabın en kısa 4 örneğinden biri; Türkçe "çeviri" işaretli
+  function gununEki(gun) {
+    var g = V.Gl[gun % V.Gl.length], L = g.L.filter(temizEtiket).sort(function (a, b) { return a.c.ko.length - b.c.ko.length; }).slice(0, 4);
+    var T = L.filter(function (l) { return l.c.tr; }), K = T.length ? T : L;
+    return { g: g, l: K[Math.floor(gun / V.Gl.length) % K.length] };
+  }
   A.ekranlar.bugun = function () {
     var d = D(), ay = d.ayar, bugun = A.gunNo(), H = havuz(), s = '<div class="ekran">';
     var kalan = ay.sinavTarihi ? Math.ceil((new Date(ay.sinavTarihi + 'T00:00:00').getTime() - new Date(A.gunStr(bugun) + 'T00:00:00').getTime()) / 864e5) : null;
     s += '<div class="ust"><h1>Tekrar</h1><span>' + (kalan != null && kalan >= 0 ? '<small class="sayi">Sınava ' + kalan + ' gün</small>' : '') + '<a class="ikon" href="#/ayarlar" aria-label="Ayarlar">' + A.ikon('ayar') + '</a></span></div>';
+    var ge = gununEki(bugun), g = ge.g, l = ge.l;
+    if (l) s += '<div class="gun"><p class="bolum" style="margin:0 0 .5rem">Günün eki</p><a href="#/u/' + g.kitap + '/' + g.unite + '/gramer/' + g.i + '" style="color:inherit;text-decoration:none;display:block" aria-label="Günün eki: ' + esc(g.yapi) + ', gramer kartını aç">' + A.wg(g.yapi) + '<p class="anlam">' + esc(g.tr) + '</p></a>' +
+      '<p class="ko">' + A.cumle(l.c.ko, [l.hedef]) + '</p>' + (l.c.tr ? '<p class="ceviri" style="font-size:1rem">' + esc(l.c.tr) + '<span class="ck" title="Kitapta yok; kitabın İngilizcesinden çevrildi">çeviri</span></p>' : '') + A.kaynak(l.c) +
+      (l.c.en_kitaptan ? '<p class="ceviri" id="gun-en" hidden>' + esc(l.c.en_kitaptan) + '</p>' + A.cevirmeBtn('gun-en', 'Kitabın İngilizcesi') : '') + '</div>';
     var o = d.oturum;
     if (o && o.i > 0 && o.i < o.sorular.length) {
       var ka = o.kapsam ? o.kapsam : (KAT.filter(function (x) { return x[0] === o.kat; })[0] || KAT[0])[1];

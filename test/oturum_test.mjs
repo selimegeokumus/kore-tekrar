@@ -3,7 +3,8 @@ export default async function ({ s, S, bekle, dogru }) {
   await s.goto(S.url + '#/bugun'); await bekle(300);
   const kat = await s.evaluate(() => Array.from(document.querySelectorAll('[data-a=kat]')).map(b => b.dataset.v).join(','));
   dogru(/^karisik,g,w,d/.test(kat), 'Tekrar: kategoriler ' + kat);
-  dogru(await s.evaluate(() => !document.querySelector('.serit, .gun') && !/dk/.test(document.getElementById('ekran').textContent)), 'günlük şerit / dakika hedefi yok');
+  dogru(await s.evaluate(() => { const g = document.querySelector('.gun'); return g && g.querySelector('.wg') && g.querySelector('.ko .hedef') && /çeviri/.test(g.textContent) && g.querySelector('.kaynak'); }), 'günün eki: ek, Türkçesi, kitap cümlesi, Türkçe çevirisi (işaretli), kaynak');
+  dogru(await s.evaluate(() => !document.querySelector('.serit') && !/dk/.test(document.getElementById('ekran').textContent)), 'günlük şerit / dakika hedefi yok');
   await s.screenshot({ path: new URL('./ekran/tekrar.png', import.meta.url).pathname, fullPage: true });
   // tek kategori: yalnızca kelime soruları
   await s.click('[data-a=kat][data-v=w]'); await bekle(300);

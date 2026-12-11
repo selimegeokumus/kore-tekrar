@@ -1,6 +1,6 @@
 // data/ klasöründen kitap_paketi.json üretir (bilgi paketi bölüm 9).
 // Paket telifli kitap verisi içerir: .gitignore'da, depoya girmez.
-import { readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -53,6 +53,9 @@ const paket = {
   hangul: oku('hangul.json'),
   kelimeler
 };
+// Günün eki için cümle çevirileri (kitap vermiyor; Claude'un çevirisi, uygulamada "çeviri" işaretli)
+const trYol = new URL('../data/cumle_tr.json', import.meta.url);
+if (existsSync(trYol)) { const tr = JSON.parse(readFileSync(trYol, 'utf8')); paket.cumleler.forEach(c => { if (tr[c.id]) c.tr = tr[c.id]; }); }
 paket.sayilar = {
   uniteler: paket.uniteler.length,
   gramer: paket.uniteler.reduce((t, u) => t + u.gramer.length, 0),

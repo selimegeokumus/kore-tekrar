@@ -105,3 +105,9 @@ Tek kaynak: `TOPIK_proje_bilgi_paketi.md`. Bölüm 0 kuralları her şeyden önc
 - Sorular iki kitabın her yerinden rastgele. Kitap sırası, ünite kilidi ve doğruluk eşiği kaldırıldı. Yanlış yapılanlar (Leitner, vadesi gelenler) her turun en çok yarısını doldurur, gerisi rastgele. Karışıkta türler dengeli (9 yerde gramer 3, kelime 3, diyalog/dikte/dinleme birer); Hangul yalnızca kendi kategorisinde.
 - Kaldırılanlar: günlük süre ayarı (10/15/20 dk), "Bugün X / Y dk", haftalık şerit, günün eki, süre sayımı. Kategori kartlarında son cevapların doğru oranı (%) ve VK1/VK2 hâkimiyet çubukları kaldı.
 - Testler güncellendi (kategori seçimi, yalnızca kelime/gramer turu, iki kitaptan karışım, Hangul'suz karışık, "20 soru daha") ve tüm testler yeniden **geçti**.
+
+## Ek: Günün eki geri geldi, Türkçe cümle çevirisiyle (tamam)
+
+- Kullanıcı istedi: Tekrar ekranının üstünde **Günün eki**; her gün farklı. Gün sırasıyla 81 gramerin biri (81 günde bir tur), kitabın o gramerdeki en kısa 4 örnek cümlesinden biri (tur başına değişir; ~320 gün tekrar etmez). Gösterilen: ek (kareli), Türkçe açıklaması (veriden), kitap cümlesi (hedef vurgulu, kaynak etiketiyle), cümlenin Türkçesi, isteğe bağlı kitabın İngilizcesi.
+- **K15 Cümle çevirisi**: Bilgi paketi 0.4 cümlelere Türkçe çeviri koymuyordu; kullanıcı açıkça istedi. Kitap Türkçe vermediği için 322 cümle kitabın İngilizcesine bakılarak Claude tarafından çevrildi, `data/cumle_tr.json` (git'e girmez) → `kitap_paketi.json` içinde `tr`. Ekranda kelime çevirileri gibi **"çeviri"** işaretli; hatalıysa Hata bildir ile bildirilebilir. Yalnızca günün eki cümleleri çevrildi; sorularda Türkçe cümle yok.
+- Yeni `kitap_paketi.json` cihazlara yeniden yüklenmeli (eski pakette çeviriler yok; çeviri yoksa cümle Türkçesiz görünür).
