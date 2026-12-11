@@ -7,3 +7,4 @@ node_modules/
 test/ekran/
 .DS_Store
 __pycache__/
+dist/

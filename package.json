@@ -12,7 +12,10 @@
     "test:uyumluluk": "node test/uyumluluk_test.mjs",
     "sunucu": "python3 -m http.server 8765",
     "test:oturum": "EK=./oturum_test.mjs node test/islev_test.mjs && EK=./oturum_tip_test.mjs node test/islev_test.mjs",
-    "test:sinav": "EK=./sinav_test.mjs node test/islev_test.mjs"
+    "test:sinav": "EK=./sinav_test.mjs node test/islev_test.mjs",
+    "derle": "node araclar/derle.mjs",
+    "test:cevrimdisi": "node araclar/derle.mjs && node test/cevrimdisi_test.mjs",
+    "ikon": "python3 araclar/ikon_uret.py ikon"
   },
   "devDependencies": {
     "acorn": "^8.19.2",
