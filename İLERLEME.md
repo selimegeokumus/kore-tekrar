@@ -33,3 +33,12 @@ Tek kaynak: `TOPIK_proje_bilgi_paketi.md`. Bölüm 0 kuralları her şeyden önc
 - iPad yatay (≥ 900 px): solda ünite listesi, sağda içerik (iki ayrı kaydırma).
 - `test/kapsam_test.mjs` (bölüm 12.7 testi) şimdiden yazıldı ve **geçti**: 30/30 ünite, 81/81 gramer, 1150/1150 cümle, 682/682 etiket, 203/203 tablo satırı, 6/6 Tip, 1126/1126 kelime, Hangul 113/113 kelime + 50/50 okunuş + 10/10 harf grubu + ipucu + notlar. Test her öğenin ekranda görünür olduğunu (boyutu > 0) da denetler.
 - WebKit ekran görüntüleri (4 boyut × açık/koyu) incelendi; okunuş tablosu geniş ekranda sıkılaştırıldı, boş görünen harf grubu düzeltildi.
+
+## Adım 3: Çekim motoru, kitap testleri, hece ayrışması (tamam)
+
+- `js/motor.js` (Node ve tarayıcıda aynı dosya): Hangul Unicode ayrıştırma/birleştirme; ek türleri (-아/어, -(으), -ㅂ니다/습니다, -는, ünsüzle başlayan, isim ekleri ünsüz/ünlü alomorfları, 안/못); kitabın 7 düzensizliği ve yalnızca bölüm 2 tablosundaki istisnalar (ㅂ: 입다 씹다 잡다 접다 집다 좁다; ㄷ: 받다 믿다 얻다 닫다; ㅎ: 좋다; ㅅ: 웃다 씻다); 르 ve ㅅ'nin ünsüzle başlayan ekte değişmemesi; 하다 → 해; ünlü kaynaşmaları.
+- Kitap testi (a) `cekim_tablolari.json`: 201/201 satır (2 `hatali` satır hariç). Motor alomorfu kendisi seçer: kitabın eki (ör. `으세요`, `었어요`, `해요`) önce genel biçime (`-(으)세요`, `-아/어…`) çevrilir, motor doğru alomorfu üretmek zorundadır. Saat okunuşu (1시 → 한 시) VK1 3-1 s. 113'teki okunuşla.
+- Kitap testi (b) `gramer_ornekleri.json`: `sozluk_bicimi` dolu 186/186 etiket, 7 `kurala_uymaz` istisna dahil (믿어요, 닫았어요, 파랗고, 웃는, 씻어야, 붓고, 부르고). Motor sözlük biçiminden kitabın hedefine en çok 3 ekli bir zincir arar; zincir yoksa o öğe alıştırmada kullanılmaz.
+- Testin gerçekten hata yakaladığı mutasyonla doğrulandı (믿다'yı istisnadan çıkarmak, 좋다'yı çıkarmak, 돕다'nın 오'sunu kaldırmak, ㄹ eki kuralını ya da ㅣ+어 kaynaşmasını bozmak → 1–11 hata).
+- Uygulama paketi yüklerken iki test kaynağını yeniden çalıştırır; biri bile geçmezse çekim alıştırması kapanır (Ayarlar'da durum yazar). Uygulama içinde de 186/186 + 201/201 (işlev testi).
+- Hece ayrışması: 7 düzensizin hepsinde kartta sahne var; adımlar 1,2 sn arayla sırayla, son adım kalıyor, "Animasyonu tekrar oynat" çalışıyor, azaltılmış harekette yalnızca son adım (`test/animasyon_test.mjs` geçti; ara kareler incelendi). Yalnızca `transform` ve `opacity` canlandırılıyor.

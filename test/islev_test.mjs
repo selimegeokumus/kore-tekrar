@@ -51,6 +51,10 @@ await s.click('[data-a=yedekYukle]'); await bekle(300);
 const birles = await s.evaluate(() => [!!Depo.D.srs['w:test'], Depo.D.ayar.sinavTarihi]);
 dogru(birles[0] && birles[1] === '2027-05-15', 'yedek birleştirildi, mevcut ayar korundu');
 
+// 4. Çekim motoru uygulama içinde de kitap testlerini geçiyor
+const motor = await s.evaluate(() => [Veri.motorTamam, Veri.motorHata.length, Veri.P.ornekler.filter(l => l.sozluk_bicimi && l.yol).length, Veri.P.cekim.filter(t => t.ok).length]);
+dogru(motor[0] && motor[1] === 0 && motor[2] === 186 && motor[3] === 201, `uygulama içi motor: 186/186 etiket, 201/201 tablo (${motor.join(', ')})`);
+
 export { s, S, tarayici, bekle, dogru };
 if (process.argv[1].endsWith('islev_test.mjs')) {
   const ek = process.env.EK ? await import(process.env.EK) : null;

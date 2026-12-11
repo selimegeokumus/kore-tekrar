@@ -7,6 +7,9 @@
     "test:motor": "node test/motor_test.mjs",
     "test:kapsam": "node test/kapsam_test.mjs",
     "ekran": "node test/ekran.mjs",
+    "test:islev": "node test/islev_test.mjs",
+    "test:animasyon": "node test/animasyon_test.mjs",
+    "test:uyumluluk": "node test/uyumluluk_test.mjs",
     "sunucu": "python3 -m http.server 8765"
   },
   "devDependencies": {

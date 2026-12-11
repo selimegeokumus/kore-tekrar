@@ -62,7 +62,7 @@
       '<div class="katman k2"><div class="adim">' + k2 + '</div></div>' +
       '<div class="katman k3"><div class="adim">' + k3 + '</div></div>' +
       '<div class="katman k4"><div class="adim">' + A.wg(hedef) + '</div></div>' +
-      '<div class="aciklama-adim"><span style="animation-delay:0s">' + esc(sozluk) + ' kökü + ' + esc(ekAd(ek)) + '</span><span style="animation-delay:1.2s">Hece harflerine ayrılır</span><span style="animation-delay:2.4s">' + esc(deg) + '</span><span>' + esc(hedef) + '</span></div>' +
+      '<div class="aciklama-adim"><span style="animation-delay:0s">' + esc(sozluk) + ' kökü + ' + esc(ekAd(ek)) + '</span><span style="animation-delay:1.2s">Hece harflerine ayrılır</span><span style="animation-delay:2.4s">' + esc(deg) + '</span><span>Sonuç: ' + esc(hedef) + '</span></div>' +
       '</div><div class="tekrar"><small class="kaynak" style="margin:0">Örnek kitaptan</small><button class="acik" type="button" data-a="tekrarOynat">Animasyonu tekrar oynat</button></div>';
   };
   E.tekrarOynat = function (el) {
