@@ -10,11 +10,13 @@
     "test:islev": "node test/islev_test.mjs",
     "test:animasyon": "node test/animasyon_test.mjs",
     "test:uyumluluk": "node test/uyumluluk_test.mjs",
-    "sunucu": "python3 -m http.server 8765"
+    "sunucu": "python3 -m http.server 8765",
+    "test:oturum": "EK=./oturum_test.mjs node test/islev_test.mjs && EK=./oturum_tip_test.mjs node test/islev_test.mjs"
   },
   "devDependencies": {
     "acorn": "^8.19.2",
     "playwright": "^1.66.0",
-    "pretendard": "^1.3.9"
+    "pretendard": "^1.3.9",
+    "terser": "^5.51.4"
   }
 }
