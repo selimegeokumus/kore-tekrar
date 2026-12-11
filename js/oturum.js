@@ -267,9 +267,9 @@
   // ——— soru ekranı ———
   var durum = null; // { secim, cevap, bitti }
   function q() { var o = D().oturum; return o && o.sorular[o.i]; }
-  function giris(ph) {
+  function giris() {
     var k = D().ayar.klavye ? '' : '<p class="not" id="klavye-not">Korece klavye gerekli: Ayarlar → Genel → Klavye → Klavyeler → Korece. <button class="acik" type="button" data-a="klavyeTamam" style="padding:0;min-height:44px">Tamam</button></p>';
-    return k + '<label class="gizli" for="cevap">Cevabın</label><input id="cevap" class="giris ko" lang="ko" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done" placeholder="' + (ph || 'Korece yaz') + '"><div id="onizleme" aria-hidden="true"></div>';
+    return k + '<label class="gizli" for="cevap">Cevabın</label><input id="cevap" class="giris ko" lang="ko" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done" placeholder="Korece yaz"><div id="onizleme" aria-hidden="true"></div>';
   }
   E.klavyeTamam = function () { D().ayar.klavye = true; Depo.kaydet(); var n = document.getElementById('klavye-not'); if (n) n.remove(); };
   document.addEventListener('input', function (e) {

@@ -12,7 +12,6 @@ var App = (function () {
   var ESC = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return ESC[c]; }); }
   function gunNo(t) { var d = t ? new Date(t) : new Date(); return Math.floor((d.getTime() - d.getTimezoneOffset() * 60000) / 864e5); }
-  function gunStr(n) { return new Date(n * 864e5).toISOString().slice(0, 10); }
   function karistir(a) { for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
   function nfc(s) { return String(s).normalize('NFC'); }
   function esit(a, b) { return nfc(a).replace(/[\s.?!,·]/g, '') === nfc(b).replace(/[\s.?!,·]/g, ''); }
@@ -310,6 +309,6 @@ var App = (function () {
 
   A.ekranlar = ekranlar; A.eylem = eylem; A.esc = esc; A.ikon = ikon; A.etiket = etiket; A.kaynak = kaynak; A.cumle = cumle; A.wg = wg;
   A.cevirmeBtn = cevirmeBtn; A.anlam = anlam; A.bayrak = bayrak; A.bildir = bildir; A.onay = onay;
-  A.rota = rota; A.ciz = ciz; A.gunNo = gunNo; A.gunStr = gunStr; A.karistir = karistir; A.nfc = nfc; A.esit = esit; A.bolumAd = bolumAd;
+  A.rota = rota; A.ciz = ciz; A.gunNo = gunNo; A.karistir = karistir; A.nfc = nfc; A.esit = esit; A.bolumAd = bolumAd;
   return A;
 })();
