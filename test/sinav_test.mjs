@@ -51,7 +51,7 @@ export default async function ({ s, S, bekle, dogru }) {
   const dg = await s.evaluate(k => App.topikSoru(k).dogru, x.key);
   await s.click(`.secenekler button[data-v="${dg % 4}"]`); await s.click('[data-a=kontrol]'); await bekle(200);
   dogru(await s.evaluate(d => document.querySelectorAll('.secenekler button')[d - 1].classList.contains('dogru-sec'), dg) && !(await s.isVisible('.muhur')), 'yanlış cevapta doğru şık gösterildi');
-  await s.click('[data-a=oturumKapat]'); await bekle(300);
+  await s.click('[data-a=kaydetCik]'); await bekle(300);
   // baştan çöz: geçmiş kalır
   await s.goto(S.url + '#/sinav/t/102'); await bekle(500);
   await s.click('[data-a=yenidenCoz][data-v=d]'); await s.click('[data-a=onayEvet]'); await bekle(300);

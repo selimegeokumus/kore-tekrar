@@ -109,10 +109,7 @@ nav.sekme a:active{background:var(--vk1z)}
 @media (prefers-reduced-motion:reduce){.katman,.aciklama-adim span{opacity:0}.k4,.aciklama-adim span:last-child{opacity:1}.tekrar .acik{display:none}}
 
 /* Alıştırma */
-.ilerleme{height:4px;background:var(--cizgi);border-radius:2px;margin-bottom:1.125rem;flex:1}
-.ilerleme i{display:block;height:100%;background:var(--murekkep);border-radius:2px;transition:transform .2s;transform-origin:left}
-.oturum-ust{display:flex;align-items:center;gap:.75rem;margin-bottom:.25rem}
-.oturum-ust .ilerleme{margin:0}
+.oturum-ust{display:flex;align-items:center;justify-content:space-between;gap:.75rem;margin-bottom:.25rem}
 .soru{font-size:.9375rem;color:var(--soluk);margin:0 0 8px}
 .bosluk{display:inline-block;min-width:64px;border-bottom:2px solid var(--kutu);text-align:center}
 .cevap-al{margin:1.125rem 0 6px}

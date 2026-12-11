@@ -131,3 +131,10 @@ Tek kaynak: `TOPIK_proje_bilgi_paketi.md`. Bölüm 0 kuralları her şeyden önc
 - **Sınav geçmişi ve soru türü dökümü**: Her bitirilen bölüm geçmişe yazılır ("Baştan çöz" artık puanı silmez, yalnız işaretleri sıfırlar); deneme sayfasında "Geçmiş: 1. 80 · 2. 100, +20 puan". Sonuçta resmî yönerge bloklarına göre (ör. 1–3, 4–8 …) doğru/toplam; yarısından azı doğru olan tür kırmızı. Yedek birleştirmede geçmişler birleşir.
 - **Kaldırılan**: Yazma alanı (51–54) ve verisi. **Dinleme soruları Yanlışlarım'a düşmez** (kayıtta soruya atlanamıyor; kullanıcı isteği); eski dinleme kayıtları temizlenir.
 - Testler güncellendi, hepsi **geçti**. Yayın JS 85,4 KB.
+
+## Ek: Sınırsız tekrar akışı, "Kaydet ve çık" (tamam)
+
+- **20 soru sınırı kalktı** (kullanıcı isteği): Kategoriye basınca sorular durmadan gelir. Liste bitince aynı kategoriden 20'lik yeni grup eklenir (önce vadesi gelenler, sonra hiç/en uzun süredir görülmeyenler; Leitner aynen). Yanlışlarım'da liste boşalana kadar sürer; boşalınca Tekrar ekranına döner.
+- **"Kaydet ve çık"** soru ekranının üstünde (yanında "28 soru · 25 doğru"). Basınca Tekrar ekranına dönülür ve bir kez kısa özet görünür: kaç soru, kaç doğru, Yanlışlarım'a kaç tane eklendi (çıkan varsa o da).
+- **Kaldırılanlar**: "Yarım kalan tekrar silinsin…" uyarısı (başka kategoriye basınca doğrudan başlar), "Devam et (i/n)" butonu, "20 soru daha", "Tur bitti" ekranı, i/n sayacı ve ilerleme çubuğu, "tur" geçen yazılar. Yanlış yapılan soru artık 4 soru sonra bir kez daha gelir ("birkaç soru sonra").
+- Her cevap anında kaydedilir (sayfa yenilenince kaldığı sorudan sürer). Testler güncellendi, hepsi **geçti**. Yayın JS 85,3 KB.

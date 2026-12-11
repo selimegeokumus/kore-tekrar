@@ -39,7 +39,7 @@ export default async function ({ s, S, bekle, dogru }) {
     }, [unite, b]);
     await s.evaluate(u => App.uniteOturumu(u), unite); await bekle(250);
     let i = 0;
-    while (i < 40 && await s.evaluate(() => location.hash === '#/oturum' && !!Depo.D.oturum && Depo.D.oturum.i < Depo.D.oturum.sorular.length)) {
+    while (i < 12 && await s.evaluate(() => location.hash === '#/oturum' && !!Depo.D.oturum && Depo.D.oturum.i < Depo.D.oturum.sorular.length)) {
       await cevapla(); i++;
       await s.click('[data-a=sonraki]'); await bekle(60);
     }
