@@ -85,3 +85,8 @@ Tek kaynak: `TOPIK_proje_bilgi_paketi.md`. Bölüm 0 kuralları her şeyden önc
 - Tam ekran görüntüsü seti alındı (189 görüntü; 375×667, 414×896, 768×1024, 1024×768 × açık/koyu, 375 koyu azaltılmış hareket; ayrıca iPad 1180×820 / 820×1180), sayfa hatası yok, incelendi.
 - Bölüm 0 son denetimi: Arayüzdeki tüm Korece metin paketten ve kaynak etiketiyle (kitap + sayfa) geliyor; kodda Korece yalnızca biçimbilim kuralları (motor), veri eşleme anahtarları ve K3/K7/K10 sabitleri. `soruda_kullanma` hiçbir soruda yok (test), `tip_yanlis` yalnızca gramer kartında üstü çizili. Türkçe çeviriler "çeviri" işaretli, cümlelere Türkçe çeviri yok. TOPIK sorusu üretilmiyor; tahmini puan yok. `data/`, `kitap_paketi.json`, MP3, `dist/` depoda yok (doğrulandı).
 - Tüm testler tek komutla: `npm test`.
+
+## Yayın (tamam)
+
+- Kullanıcının izniyle `gh` kuruldu, kullanıcı tarayıcıdan giriş onayı verdi. Depo: https://github.com/selimegeokumus/kore-tekrar (herkese açık, kitap verisi yok). Pages kaynağı GitHub Actions.
+- Uygulama: https://selimegeokumus.github.io/kore-tekrar/ — `kitap_paketi.json` ve `data/` 404 (yayında yok, doğrulandı). Canlı adreste WebKit'te paket yükleme ve service worker denendi, sayfa hatası yok.
