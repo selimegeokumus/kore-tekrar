@@ -143,6 +143,8 @@ var App = (function () {
     if (onceki !== yeni && !tam) { var h1 = $e.querySelector('h1'); if (h1) { h1.setAttribute('tabindex', '-1'); } }
   }
   function ciz(html) { $e.innerHTML = html; }
+  // Ana ekran simgesi #/bugun ile açılır: adres zaten oysa hashchange olmaz, elle çizilir
+  function bugune() { if (location.hash === '#/bugun' || !location.hash) rota(); else location.hash = '#/bugun'; }
 
   // ——— ilk açılış: kitap paketi (bölüm 9) ———
   function standalone() { return navigator.standalone === true || (window.matchMedia && matchMedia('(display-mode: standalone)').matches); }
@@ -168,7 +170,7 @@ var App = (function () {
       Veri.hazirla(P);
       durum('Paket yüklendi.');
       bildir('Kitap paketi yüklendi: ' + P.sayilar.cumleler + ' cümle, ' + P.sayilar.kelimeler + ' kelime.');
-      if (son !== false) { if (location.hash === '#/bugun' || !location.hash) rota(); else location.hash = '#/bugun'; }
+      if (son !== false) bugune();
     }).catch(function (e) { durum('Paket kaydedilemedi: ' + (e && e.message || e)); });
   }
   function paketYukle(dosya, durum) {
@@ -206,8 +208,12 @@ var App = (function () {
     if (tur !== 'topik') is = is.then(function () { durum('Kitap paketi indiriliyor…'); return indir('kitap', p); }).then(function (m) { return paketMetin(m, durum, false); });
     is.then(function () { durum('Resmî sınav paketi indiriliyor (23 MB)…'); return indir('topik', p); })
       .then(function (m) { return A.topikKoy(JSON.parse(m)); })
-      .then(function () { durum('Yüklendi.'); bildir('Paketler yüklendi'); kapatPencere(); if (tur === 'kitap') location.hash = '#/bugun'; else rota(); })
-      .catch(function (e) { el.disabled = false; durum((e && e.message) || 'Yüklenemedi'); });
+      .then(function () { durum('Yüklendi.'); bildir('Paketler yüklendi'); kapatPencere(); if (tur === 'kitap') bugune(); else rota(); })
+      .catch(function (e) {
+        el.disabled = false; durum((e && e.message) || 'Yüklenemedi');
+        // kitap yüklendi ama sınav paketi inmediyse uygulamaya yine de geçilir; sınav paketi Ayarlar'dan yeniden indirilir
+        if (tur === 'kitap' && Veri.P) { bildir('Sınav paketi yüklenemedi: ' + ((e && e.message) || '') + '. Ayarlar → Paketleri yeniden indir.'); bugune(); }
+      });
   };
 
   // ——— Ayarlar (bölüm 5) ———

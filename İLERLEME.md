@@ -145,3 +145,9 @@ Tek kaynak: `TOPIK_proje_bilgi_paketi.md`. Bölüm 0 kuralları her şeyden önc
 - **Kaldırılanlar** (kullanıcı kararı): Dikte kategorisi ve soru tipi (cihaz sesi, Ayarlar'daki Korece ses satırı); Tekrar'daki VK1/VK2 hâkimiyet çubukları; "Sınava N gün" sayacı ve Ayarlar'daki sınav tarihi; Kitap'taki "Bu üniteyi çalış", ünite hâkimiyeti ve ünite listesindeki yüzdeler. Eski kayıtlardaki dikte yanlışları Yanlışlarım'dan temizlenir; kayıtlı yarım oturumda dikte sorusu varsa atlanır.
 - **Kod artıkları**: `o.sonuc`, `kapsam` (ünite oturumu), `birim`, `A.hakim/yuzde/uniteOturumu/sesVarMi/doldur/ekAd/gramerKart/satir/kopyala/standalone/pencere/kapatPencere/D` dışa açımları. Günlükteki 3. alan boş yazılır (yedek biçimi aynı).
 - Karışık sırası artık 7'lik: gramer 3, kelime 3, diyalog 1. Testler güncellendi, hepsi **geçti**. Yayın JS 85,3 → 81,2 KB.
+
+## Düzeltme: Şifreden sonra ilk ekranda kalma (tamam)
+
+- **Hata** (gerçek iPhone'da görüldü): Ana ekran simgesi uygulamayı `#/bugun` ile açar (manifest `start_url`). Paketler indikten sonra kod `location.hash = '#/bugun'` yapıyordu; adres zaten bu olduğu için `hashchange` olmadı ve ekran "Yüklendi." yazısıyla şifre ekranında kaldı (paketler aslında kaydedilmişti; uygulamayı kapatıp açınca açılıyordu).
+- **Düzeltme**: `bugune()` adres aynıysa ekranı elle çizer. Kitap paketi indiği halde sınav paketi inmezse de uygulamaya geçilir, uyarı verilir (Ayarlar → Paketleri yeniden indir).
+- `cevrimdisi_test` artık `#/bugun` adresiyle açıyor ve şifreden sonra Tekrar ekranını bekliyor (eski kodda bu test takılıyor). Hepsi **geçti**.

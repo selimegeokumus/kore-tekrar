@@ -16,7 +16,7 @@ const S = await sunucu(0, 'dist');
 const t = await webkit.launch();
 const b = await t.newContext({ viewport: { width: 375, height: 667 } });
 const s = await b.newPage(); const hatalar = []; s.on('pageerror', e => hatalar.push(e.message));
-await s.goto(S.url);
+await s.goto(S.url + '#/bugun'); // ana ekran simgesi (manifest start_url) böyle açar
 const m = await (await s.request.get(S.url + 'manifest.webmanifest')).json();
 dogru(m.display === 'standalone' && m.icons.length === 3, 'manifest: standalone, simgeler');
 for (const i of ['ikon/ikon-180.png', 'ikon/ikon-192.png', 'ikon/ikon-512.png']) dogru((await s.request.get(S.url + i)).ok(), i);
@@ -28,6 +28,7 @@ await s.waitForSelector('nav.sekme:not([hidden])', { timeout: 120000 });
 await s.waitForFunction(() => /Yüklendi/.test((document.getElementById('paket-durum') || {}).textContent || '') || location.hash === '#/bugun', null, { timeout: 120000 });
 await bekle(3000);
 dogru(await s.evaluate(async () => !!(await Depo.al('kv', 'topik'))), 'ilk açılışta şifreyle kitap ve sınav paketi indirildi');
+dogru(await s.evaluate(() => location.hash === '#/bugun' && !document.getElementById('parola') && document.querySelector('h1').textContent === 'Tekrar'), '#/bugun adresiyle açılınca da şifreden sonra Tekrar ekranına geçti');
 const sw = await s.evaluate(async () => { const r = await navigator.serviceWorker.ready; return !!r.active; });
 dogru(sw, 'service worker etkin');
 await bekle(1500);
