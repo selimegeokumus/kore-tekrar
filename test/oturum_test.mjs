@@ -1,13 +1,26 @@
 // Oturum işlev testi: EK=./oturum_test.mjs node test/islev_test.mjs
 export default async function ({ s, S, bekle, dogru }) {
   await s.goto(S.url + '#/bugun'); await bekle(300);
-  dogru(await s.isVisible('[data-a=basla]'), 'Bugün: Başla butonu');
-  dogru(await s.isVisible('.gun .wg'), 'Bugün: günün eki 원고지 karelerinde');
-  await s.click('[data-a=basla]'); await bekle(300);
+  const kat = await s.evaluate(() => Array.from(document.querySelectorAll('[data-a=kat]')).map(b => b.dataset.v).join(','));
+  dogru(/^karisik,g,w,d/.test(kat), 'Tekrar: kategoriler ' + kat);
+  dogru(await s.evaluate(() => !document.querySelector('.serit, .gun') && !/dk/.test(document.getElementById('ekran').textContent)), 'günlük şerit / dakika hedefi yok');
+  await s.screenshot({ path: new URL('./ekran/tekrar.png', import.meta.url).pathname, fullPage: true });
+  // tek kategori: yalnızca kelime soruları
+  await s.click('[data-a=kat][data-v=w]'); await bekle(300);
+  dogru(await s.evaluate(() => Depo.D.oturum.sorular.length === 20 && Depo.D.oturum.sorular.every(q => q.key.startsWith('w:'))), 'Kelime: 20 rastgele kelime sorusu');
+  const kitaplar = await s.evaluate(() => [...new Set(Depo.D.oturum.sorular.map(q => Veri.W[q.key].kitap))].join(','));
+  dogru(kitaplar.includes('VK1') && kitaplar.includes('VK2'), 'kelimeler iki kitaptan rastgele: ' + kitaplar);
+  await s.click('[data-a=oturumKapat]'); await bekle(200);
+  await s.click('[data-a=kat][data-v=g]'); await bekle(300);
+  dogru(await s.evaluate(() => Depo.D.oturum.sorular.every(q => q.key.startsWith('g:'))), 'Gramer: yalnızca gramer soruları');
+  await s.click('[data-a=oturumKapat]'); await bekle(200);
+  await s.click('[data-a=kat][data-v=karisik]'); await bekle(300);
   const n = await s.evaluate(() => Depo.D.oturum.sorular.length);
   dogru(n >= 10, `oturum ${n} soru`);
   const tipler = await s.evaluate(() => Depo.D.oturum.sorular.map(q => q.tip));
   console.log('  tipler:', tipler.join(' '));
+  const kar = await s.evaluate(() => { const b = new Set(), t = new Set(); Depo.D.oturum.sorular.forEach(q => { t.add(q.tip); const k = q.key; const u = k.startsWith('g:') ? Veri.G[k.slice(2)].u.k : k.startsWith('w:') ? Veri.W[k].kitap : k.startsWith('d:') ? Veri.D[k].u : k.startsWith('h:') || k.startsWith('o:') ? 'VK1' : ''; b.add(u.slice(0, 3)); }); return [Depo.D.oturum.sorular.length, [...b].join(','), t.size]; });
+  dogru(kar[0] === 20 && kar[1].includes('VK1') && kar[1].includes('VK2') && kar[2] >= 3 && !tipler.some(t => t === 'hk' || t === 'ok'), `karışık: iki kitaptan, Hangul yok: ${kar[0]} soru, ${kar[1]}, ${kar[2]} soru tipi`);
   // ilk 6 soruyu doğru, 2 soruyu yanlış cevapla
   for (let i = 0; i < 8; i++) {
     const x = await s.evaluate(() => App.oturumSoru());
@@ -36,7 +49,7 @@ export default async function ({ s, S, bekle, dogru }) {
   dogru(st[1] === n + 2, 'yanlış iki soru oturum sonuna eklendi');
   // yarıda bırak, devam et
   await s.click('[data-a=oturumKapat]'); await bekle(200);
-  dogru(/Devam et \(8\//.test(await s.textContent('[data-a=devam]')), 'Bugün: "Devam et (8/…)"');
+  dogru(/Devam et · Karışık \(8\//.test(await s.textContent('[data-a=devam]')), 'Tekrar: "Devam et · Karışık (8/…)"');
   await s.reload(); await bekle(500);
   await s.click('[data-a=devam]'); await bekle(200);
   dogru(await s.evaluate(() => Depo.D.oturum.i === 8), 'yeniden açınca kaldığı yerden');
@@ -56,13 +69,14 @@ export default async function ({ s, S, bekle, dogru }) {
     else await s.click('[data-a=bilmiyorum]');
     await bekle(60); await s.click('[data-a=sonraki]'); await bekle(60);
   }
-  dogru(await s.isVisible('text=Oturum bitti'), 'oturum sonu özeti');
+  dogru(await s.isVisible('text=Tur bitti') && await s.isVisible('[data-a=dahaFazla][data-v=karisik]'), 'tur sonu özeti ve "20 soru daha"');
   await s.screenshot({ path: new URL('./ekran/oturum-ozet.png', import.meta.url).pathname });
   const oz = await s.textContent('.ozet');
   dogru(/\d+ cevap, \d+ doğru/.test(oz), 'özet gerçek sayılar: ' + oz.slice(0, 90));
-  await s.click('text=Bugün\'e dön'); await bekle(700);
-  dogru(await s.evaluate(() => document.querySelectorAll('.serit i.d').length >= 1), 'haftalık şeritte bugün dolu');
-  await s.screenshot({ path: new URL('./ekran/bugun-sonra.png', import.meta.url).pathname });
+  await s.click('[data-a=dahaFazla]'); await bekle(300);
+  dogru(await s.evaluate(() => location.hash === '#/oturum' && Depo.D.oturum.i === 0 && Depo.D.oturum.kat === 'karisik'), '"20 soru daha" yeni tur başlattı');
+  await s.click('[data-a=oturumKapat]'); await bekle(300);
+  await s.screenshot({ path: new URL('./ekran/tekrar-sonra.png', import.meta.url).pathname, fullPage: true });
   // ayrıntılı ilerleme: SRS kutusu ve tarih
   const srs = await s.evaluate(() => Object.entries(Depo.D.srs).filter(([k]) => k !== 'w:test').map(([, x]) => x).map(x => x.d - App.gunNo()));
   console.log('  srs', JSON.stringify(srs)); dogru(srs.every(x => x >= 1 && x <= 30), 'Leitner: her öğenin sonraki tarihi 1–30 gün içinde');

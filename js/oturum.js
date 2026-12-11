@@ -1,4 +1,4 @@
-/* Bugün + oturum motoru (bölüm 1B, 2C, 5): Leitner aralıklı tekrar, karıştırma, üç basamak, bütün soru tipleri, mühür, hata bildir. */
+/* Tekrar ekranı + oturum motoru: kategori kategori rastgele tekrar, Leitner (yanlışlar geri gelir), üç basamak, bütün soru tipleri, mühür, hata bildir. */
 (function (A) {
   'use strict';
   var esc = A.esc, E = A.eylem, V = Veri;
@@ -19,11 +19,7 @@
       V.P.hangul.okunus.forEach(function (x) { if (okunusFarkli(x)) h.push({ key: x.key, t: 'o', u: 'VK1 ' + x.unite, r: ['ho:' + x.i], x: x }); });
     }
     if (A.mp3Ogeleri) h = h.concat(A.mp3Ogeleri());
-    h = h.filter(function (o) { return !A.raporlu(o.r) && soruVar(o); });
-    // Yeni öğeler ünite içinde türleri sırayla karıştırarak gelsin (gramer, kelime, diyalog…)
-    var say = {}, TS = { g: 0, w: 1, d: 2, h: 3, o: 4, k: 5, m: 6 };
-    h.forEach(function (o) { var k = o.u + o.t; say[k] = (say[k] || 0) + 1; o.sn = say[k] * 10 + (TS[o.t] || 0); });
-    return h;
+    return h.filter(function (o) { return !A.raporlu(o.r) && soruVar(o); });
   }
   function soruVar(o) { return o.t !== 'g' || gramerSorulari(o.g, 2).length > 0; }
 
@@ -100,49 +96,43 @@
   }
 
   // ——— oturum oluşturma ———
-  function sonOran() {
-    var L = D().log; if (L.length < 10) return null;
-    var s = L.slice(-40); return s.reduce(function (t, l) { return t + l[3]; }, 0) / s.length;
-  }
-  function acik(u) { return D().acik.indexOf(u) >= 0; }
-  function ilkAc() {
-    var d = D();
-    if (!d.acik.length) d.acik.push(d.ayar.hangulAtla ? 'VK1 2-1' : 'VK1 1-1');
-    if (d.ayar.hangulAtla && !acik('VK1 2-1')) d.acik.push('VK1 2-1');
-  }
-  function siradakiUnite() {
-    var d = D();
-    for (var i = 0; i < V.hepsi.length; i++) { var u = V.hepsi[i]; if (!acik(u.k) && !(d.ayar.hangulAtla && u.hangul)) return u.k; }
-    return null;
-  }
-  function olustur(kapsam) {
-    var d = D(), bugun = A.gunNo(), n = kapsam ? 10 : N;
-    ilkAc();
-    var H = havuz(), oran = sonOran();
-    var uygun = function (o) { return kapsam ? o.u === kapsam : acik(o.u); };
-    var tekrar = H.filter(function (o) { return uygun(o) && d.srs[o.key] && d.srs[o.key].d <= bugun; }).sort(function (a, b) { return d.srs[a.key].d - d.srs[b.key].d; });
-    var secilen = tekrar.slice(0, n);
-    var yeniLimit = kapsam ? n : oran == null ? 10 : oran < 0.7 ? 0 : oran > 0.9 ? 10 : 6;
-    function yeniler() { return H.filter(function (o) { return uygun(o) && !d.srs[o.key] && secilen.indexOf(o) < 0; }).sort(function (a, b) { return V.U[a.u].i - V.U[b.u].i || a.sn - b.sn; }); }
-    var y = yeniler();
-    // Doğru oranı %90'ın üstündeyse (ya da henüz ölçüm yoksa) sıradaki ünite açılır (bölüm 1B.9)
-    while (!kapsam && y.length < yeniLimit && (oran == null || oran > 0.9) && siradakiUnite()) { d.acik.push(siradakiUnite()); y = yeniler(); }
-    secilen = secilen.concat(y.slice(0, Math.max(0, Math.min(yeniLimit, n - secilen.length))));
+  // İki kitap da bitti (kullanıcı isteği): kitap sırası, ünite kilidi, günlük hedef yok.
+  // Kategori seçilir (kelime, gramer…); önce o kategoride vadesi gelenler (yanlış yapılanlar geri gelir), kalan yer rastgele.
+  var KAT = [
+    ['karisik', 'Karışık', 'Gramer, kelime, diyalog… rastgele', 'gwdkm'],
+    ['g', 'Gramer', 'Boşluk, çekim, tablo, ayırt etme', 'g'],
+    ['w', 'Kelime', 'Kitabın kelime dizini', 'w'],
+    ['d', 'Diyalog', 'Satırları konuşma sırasına diz', 'd'],
+    ['k', 'Dikte', 'Cümleyi dinle, yaz (cihaz sesi)', 'k'],
+    ['m', 'Dinleme', 'Kitabın kaydı, sonra metin', 'm'],
+    ['h', 'Hangul ve okunuş', 'Resimli kelimeler, okunuş kuralları', 'ho']
+  ];
+  function olustur(kapsam, kat) {
+    var d = D(), bugun = A.gunNo(), n = kapsam ? 10 : N, K = KAT.filter(function (x) { return x[0] === kat; })[0] || KAT[0];
+    var H = havuz();
+    var uygun = function (o) {
+      if (kapsam) return o.u === kapsam;
+      return K[3].indexOf(o.t) >= 0;
+    };
+    var secilen = A.karistir(H.filter(function (o) { return uygun(o) && d.srs[o.key] && d.srs[o.key].d <= bugun; })).slice(0, kapsam ? n : Math.ceil(n / 2));
+    // Karışıkta türler sırayla gelir: 9 yerde gramer 3, kelime 3, diyalog, dikte, dinleme birer (Hangul kendi kategorisinde)
+    var tur = {};
+    A.karistir(H.filter(function (o) { return uygun(o) && secilen.indexOf(o) < 0; })).forEach(function (o) { (tur[o.t] = tur[o.t] || []).push(o); });
+    var DONGU = K[0] === 'karisik' && !kapsam ? 'gwgwdkmgw' : K[3] + 'gwdkmho';
+    for (var k = 0, bos = 0; secilen.length < n && bos < DONGU.length; k++) {
+      var t = tur[DONGU[k % DONGU.length]];
+      if (t && t.length) { secilen.push(t.pop()); bos = 0; } else bos++;
+    }
     // Karıştırma: seçilen gramerin karıştırılan ikizi de gelir (bölüm 1B.3)
     secilen.slice().forEach(function (o) {
       if (o.t !== 'g' || secilen.length >= n + 3) return;
       A.setleri(o.g.id).forEach(function (s) {
         s.uye.forEach(function (u) {
           var x = H.filter(function (h) { return h.key === 'g:' + u.id; })[0];
-          if (x && secilen.indexOf(x) < 0 && acik(x.u) && d.srs[x.key] && secilen.length < n + 3) secilen.push(x);
+          if (x && secilen.indexOf(x) < 0 && uygun(x) && d.srs[x.key] && secilen.length < n + 3) secilen.push(x);
         });
       });
     });
-    // Az kaldıysa erken tekrar (en düşük kutudan)
-    if (secilen.length < n && secilen.length > 0 || (secilen.length === 0 && oran != null && oran < 0.7)) {
-      H.filter(function (o) { return uygun(o) && d.srs[o.key] && secilen.indexOf(o) < 0; }).sort(function (a, b) { return d.srs[a.key].k - d.srs[b.key].k; })
-        .slice(0, n - secilen.length).forEach(function (o) { secilen.push(o); });
-    }
     if (!secilen.length) return null;
     // Sıra: karışık; aynı ünite ya da aynı tip art arda gelmesin
     var kar = A.karistir(secilen), sira = [];
@@ -153,12 +143,11 @@
       sira.push(kar.splice(j, 1)[0]);
     }
     Depo.kaydet();
-    return { sorular: sira.map(soruUret).filter(Boolean), i: 0, sonuc: [], ts: Date.now(), kapsam: kapsam || null, tekrar: [] };
+    return { sorular: sira.map(soruUret).filter(Boolean), i: 0, sonuc: [], ts: Date.now(), kapsam: kapsam || null, kat: K[0], tekrar: [] };
   }
   A.olustur = olustur;
 
   // ——— kayıt (bölüm 1B.2, 5A) ———
-  var sonEylem = Date.now();
   function kaydetCevap(q, ok) {
     var d = D(), bugun = A.gunNo(), s = d.srs[q.key] || { k: 0, n: 0 };
     // aynı gün sonda tekrar sorulan yanlış: doğru cevap kutuyu yükseltmez, yarın yine gelir
@@ -172,8 +161,6 @@
     }
     d.log.push([Date.now(), q.key, birim(q), ok ? 1 : 0]);
     if (d.log.length > 6000) d.log = d.log.slice(-6000);
-    var gs = A.gunStr(bugun), sn = Math.min(120, Math.round((Date.now() - sonEylem) / 1000));
-    d.gunler[gs] = (d.gunler[gs] || 0) + Math.max(sn, 1); sonEylem = Date.now();
     var o = d.oturum; o.sonuc[o.i] = ok ? 1 : 0;
     if (!ok && !q.tekrar) { var t = JSON.parse(JSON.stringify(q)); t.tekrar = 1; o.sorular.push(t); }
     Depo.kaydet();
@@ -190,53 +177,49 @@
     return q.u || '';
   }
 
-  // ——— Bugün (bölüm 5) ———
-  function gununEki() {
-    var dil = Math.floor(Date.now() / 216e5), G = V.Gl.filter(function (g) { return g.L.some(temizEtiket); });
-    var g = G[dil % G.length], L = g.L.filter(temizEtiket).sort(function (a, b) { return a.c.ko.length - b.c.ko.length; });
-    var l = L.filter(function (x) { return x.c.en_kitaptan; })[0] || L[0];
-    return { g: g, l: L[dil % Math.min(L.length, 4)] || l };
+  // ——— Tekrar ekranı: kategoriler ———
+  function katSayi(H, K) { return H.filter(function (o) { return K[3].indexOf(o.t) >= 0; }).length; }
+  function katYuzde(K) {
+    var L = D().log.filter(function (l) { return K[3].indexOf(l[1].charAt(0)) >= 0; }).slice(-100);
+    return L.length < 5 ? null : Math.round(L.reduce(function (t, l) { return t + l[3]; }, 0) / L.length * 100);
   }
   A.ekranlar.bugun = function () {
-    var d = D(), ay = d.ayar, bugun = A.gunNo(), s = '<div class="ekran">';
+    var d = D(), ay = d.ayar, bugun = A.gunNo(), H = havuz(), s = '<div class="ekran">';
     var kalan = ay.sinavTarihi ? Math.ceil((new Date(ay.sinavTarihi + 'T00:00:00').getTime() - new Date(A.gunStr(bugun) + 'T00:00:00').getTime()) / 864e5) : null;
-    s += '<div class="ust"><h1>Bugün</h1><span>' + (kalan != null && kalan >= 0 ? '<small class="sayi">Sınava ' + kalan + ' gün</small>' : '') + '<a class="ikon" href="#/ayarlar" aria-label="Ayarlar">' + A.ikon('ayar') + '</a></span></div>';
-    var ge = gununEki(), g = ge.g, l = ge.l;
-    s += '<div class="gun"><a href="#/u/' + g.kitap + '/' + g.unite + '/gramer/' + g.i + '" style="color:inherit;text-decoration:none;display:block" aria-label="Günün eki: ' + esc(g.yapi) + ', gramer kartını aç">' + A.wg(g.yapi) + '<p class="anlam">' + esc(g.tr) + '</p></a>' +
-      '<p class="ko">' + A.cumle(l.c.ko, [l.hedef]) + '</p>' + A.kaynak(l.c) +
-      (l.c.en_kitaptan ? '<p class="ceviri" id="gun-en" hidden>' + esc(l.c.en_kitaptan) + '</p>' + A.cevirmeBtn('gun-en') : '') + '</div>';
-    // Haftalık şerit (Pazartesi başlar); kaçırılan gün cezalandırılmaz
-    var pzt = bugun - ((new Date().getDay() + 6) % 7), kare = '', sayi = 0;
-    for (var i = 0; i < 7; i++) {
-      var g2 = A.gunStr(pzt + i), dolu = (d.gunler[g2] || 0) > 0; if (dolu) sayi++;
-      kare += '<i class="' + (dolu ? 'd' : '') + (pzt + i === bugun ? ' b' : '') + (pzt + i === bugun && A.seritAnim ? ' yeni' : '') + '"></i>';
+    s += '<div class="ust"><h1>Tekrar</h1><span>' + (kalan != null && kalan >= 0 ? '<small class="sayi">Sınava ' + kalan + ' gün</small>' : '') + '<a class="ikon" href="#/ayarlar" aria-label="Ayarlar">' + A.ikon('ayar') + '</a></span></div>';
+    var o = d.oturum;
+    if (o && o.i > 0 && o.i < o.sorular.length) {
+      var ka = o.kapsam ? o.kapsam : (KAT.filter(function (x) { return x[0] === o.kat; })[0] || KAT[0])[1];
+      s += '<button class="buton" type="button" data-a="devam">Devam et · ' + esc(ka) + ' (' + o.i + '/' + o.sorular.length + ')</button>';
     }
-    A.seritAnim = false;
-    var dk = Math.round((d.gunler[A.gunStr(bugun)] || 0) / 60);
-    s += '<div class="serit" role="img" aria-label="Bu hafta ' + sayi + ' gün çalışıldı">' + kare + '</div><div class="gunler" aria-hidden="true"><span>Pt</span><span>Sa</span><span>Ça</span><span>Pe</span><span>Cu</span><span>Ct</span><span>Pz</span></div>';
-    s += '<p class="kaynak sayi">Bugün ' + dk + ' / ' + ay.gunluk + ' dk</p>';
-    var o = d.oturum, devam = o && !o.kapsam && o.i < o.sorular.length;
-    s += '<div class="basla">' + (devam ? '<button class="buton" type="button" data-a="devam">Devam et (' + o.i + '/' + o.sorular.length + ')</button>' : '<button class="buton" type="button" data-a="basla">Başla</button>') +
-      '<small>En çok ' + N + ' soru · günlük hedef ' + D().ayar.gunluk + ' dk</small><p class="not" id="bos-not" role="status"></p></div>';
-    if (d.sonOzet && d.sonOzet.gun === bugun) s += '<div class="ozet" role="status"><p><b>Son oturum</b></p>' + d.sonOzet.html + '</div>';
+    s += '<div class="katlar">' + KAT.map(function (K) {
+      var n = katSayi(H, K); if (!n) return '';
+      var y = katYuzde(K);
+      return '<button class="kat' + (K[0] === 'karisik' ? ' ana' : '') + '" type="button" data-a="kat" data-v="' + K[0] + '"><span><b>' + K[1] + '</b><small>' + K[2] + ' · ' + n + '</small></span>' + (y == null ? '' : '<span class="sayi kat-y' + (y < 60 ? ' zayif' : '') + '" aria-label="son cevaplarda doğru oranı">%' + y + '</span>') + '</button>';
+    }).join('') + '</div><p class="not" id="bos-not" role="status"></p>';
     var p1 = A.hakim(function (k) { return k.indexOf('VK1') === 0; }, 100), p2 = A.hakim(function (k) { return k.indexOf('VK2') === 0; }, 100);
-    s += '<div class="hakim" aria-label="Hâkimiyet: son 100 denemenin doğru oranı">' + [['VK1', p1], ['VK2', p2]].map(function (x) {
+    s += '<div class="hakim" aria-label="Hâkimiyet: son 100 cevabın doğru oranı">' + [['VK1', p1], ['VK2', p2]].map(function (x) {
       return A.etiket(x[0], x[0]) + '<div class="cubuk"><i style="width:' + (x[1] || 0) + '%;background:var(--' + x[0].toLowerCase() + ')"></i></div>' + A.yuzde(x[1]);
-    }).join('') + '</div><p class="kaynak">Hâkimiyet: son denemelerdeki doğru oranı. Tahmini TOPIK puanı yok; gerçek puan Sınav sekmesinde.</p></div>';
+    }).join('') + '</div><p class="kaynak">Yüzdeler: son cevaplarındaki doğru oranı. Yanlış yaptıkların ertesi gün öncelikle geri gelir. Tahmini TOPIK puanı yok; gerçek puan Sınav sekmesinde.</p></div>';
     A.ciz(s);
   };
-  E.basla = function () {
-    var o = olustur(null);
-    if (!o) { document.getElementById('bos-not').textContent = 'Bugün tekrar edecek kart yok. Kitap\'tan yeni bir ünite aç.'; return; }
-    D().oturum = o; Depo.kaydet(); sonEylem = Date.now(); git();
+  function baslat(kat) {
+    var o = olustur(null, kat);
+    if (!o || !o.sorular.length) { var b = document.getElementById('bos-not'); if (b) b.textContent = 'Bu kategoride soru yok.'; return; }
+    D().oturum = o; Depo.kaydet(); git();
+  }
+  E.kat = function (el) {
+    var o = D().oturum;
+    if (o && o.i > 0 && o.i < o.sorular.length) A.onay('Yarım kalan tekrar silinsin, yenisi başlasın mı?', 'Yeni başlat', function () { baslat(el.dataset.v); });
+    else baslat(el.dataset.v);
   };
+  E.dahaFazla = function (el) { baslat(el.dataset.v); };
   function git() { if (location.hash === '#/oturum') A.rota(); else location.hash = '#/oturum'; }
-  E.devam = function () { sonEylem = Date.now(); git(); };
+  E.devam = function () { git(); };
   A.uniteOturumu = function (uk) {
-    var d = D(); if (!acik(uk)) d.acik.push(uk);
-    var o = olustur(uk);
+    var d = D(), o = olustur(uk);
     if (!o) { A.bildir('Bu ünitede şu an sorulacak öğe yok.'); return; }
-    d.oturum = o; Depo.kaydet(); sonEylem = Date.now(); git();
+    d.oturum = o; Depo.kaydet(); git();
   };
 
   // ——— soru ekranı ———
@@ -449,9 +432,11 @@
     var cift = [];
     gy.forEach(function (g, i) { gy.slice(i + 1).forEach(function (h) { if (A.setleri(g.id).some(function (s) { return s.uye.some(function (u) { return u.id === h.id; }); })) cift.push(g.yapi + ' ↔ ' + h.yapi); }); });
     var html = '<p class="sayi">' + top + ' cevap, ' + dg + ' doğru.</p>' + (w ? '<p>' + w + ' kelime pekişti.</p>' : '') +
-      (gy.length ? '<p>' + gy.length + ' gramer zorlandı: <span class="ko">' + esc(cift.length ? cift.join(', ') : gy.map(function (g) { return g.yapi; }).join(', ')) + '</span>. Yarın tekrar gelecekler.</p>' : '<p>Zorlanılan gramer yok.</p>');
-    d.sonOzet = { gun: A.gunNo(), html: html };
-    d.oturum = null; Depo.kaydet(); A.seritAnim = true;
-    A.ciz('<div class="ekran"><h1>Oturum bitti</h1><div class="ozet" role="status">' + html + '</div><a class="buton" href="#/bugun" style="display:grid;place-items:center;text-decoration:none;margin-top:1.25rem">Bugün\'e dön</a></div>');
+      (gy.length ? '<p>' + gy.length + ' gramer zorlandı: <span class="ko">' + esc(cift.length ? cift.join(', ') : gy.map(function (g) { return g.yapi; }).join(', ')) + '</span>. Yarın tekrar gelecekler.</p>' : '');
+    var kat = o.kapsam ? null : o.kat;
+    d.oturum = null; Depo.kaydet();
+    A.ciz('<div class="ekran"><h1>Tur bitti</h1><div class="ozet" role="status">' + html + '</div>' +
+      (kat ? '<button class="buton" type="button" data-a="dahaFazla" data-v="' + kat + '" style="margin-top:1.25rem">' + N + ' soru daha</button>' : '') +
+      '<a class="buton ikinci" href="#/bugun" style="margin-top:.5rem">Kategorilere dön</a></div>');
   }
 })(App);

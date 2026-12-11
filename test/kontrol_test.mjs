@@ -15,7 +15,7 @@ for (const sema of ['light', 'dark']) {
   await s.evaluate(() => { Depo.D.ayar.klavye = true; Depo.kaydet(); });
   const kucuk = [], tasma = [], ikon = [];
   for (const r of ROTALAR.concat(['#/oturum'])) {
-    if (r === '#/oturum') { await s.goto(S.url + '#/bugun'); await bekle(200); await s.click('[data-a=basla]'); } else await s.goto(S.url + r);
+    if (r === '#/oturum') { await s.goto(S.url + '#/bugun'); await bekle(200); await s.click('[data-a=kat][data-v=karisik]'); } else await s.goto(S.url + r);
     await bekle(300);
     kucuk.push(...(await s.evaluate(rt => Array.from(document.querySelectorAll('a[href],button,input,select,textarea,[role=button],summary')).filter(e => {
       const st = getComputedStyle(e), q = e.getBoundingClientRect();

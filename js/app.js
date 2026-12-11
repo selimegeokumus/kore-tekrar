@@ -1,4 +1,4 @@
-/* Kore Tekrar: kabuk, yönlendirme, ortak bileşenler, ilk açılış, Bugün, Ayarlar, hata bildir. ES2019, çerçevesiz. */
+/* Kore Tekrar: kabuk, yönlendirme, ortak bileşenler, ilk açılış, Ayarlar, hata bildir. ES2019, çerçevesiz. */
 var App = (function () {
   'use strict';
   var A = {}, D, $e, ekranlar = {}, eylem = {};
@@ -188,10 +188,9 @@ var App = (function () {
     var P = Veri.P, ay = D.ayar, acikR = D.rapor.filter(function (r) { return !r.onay; });
     var mp3 = Object.keys(D.mp3).length;
     ciz('<div class="ekran">' +
-      '<div class="ust"><a href="#/bugun" class="acik sade">← Bugün</a></div><h1>Ayarlar</h1>' +
+      '<div class="ust"><a href="#/bugun" class="acik sade">← Tekrar</a></div><h1>Ayarlar</h1>' +
       '<div style="margin-top:12px">' +
       '<label class="ayar"><span>Sınav tarihi</span><input type="date" data-d="sinavTarihi" value="' + esc(ay.sinavTarihi) + '"></label>' +
-      '<label class="ayar"><span>Günlük süre</span><select data-d="gunluk">' + [10, 15, 20].map(function (n) { return '<option value="' + n + '"' + (ay.gunluk === n ? ' selected' : '') + '>' + n + ' dk</option>'; }).join('') + '</select></label>' +
       '<div class="ayar"><span id="boy-e">Metin boyutu</span><span class="boyut" role="group" aria-labelledby="boy-e">' + ['A−', 'A', 'A+'].map(function (t, i) { return '<button type="button" data-a="boyut" data-v="' + i + '" aria-pressed="' + (ay.boyut === i) + '">' + t + '</button>'; }).join('') + '</span></div>' +
       '<div class="ayar"><span id="tr-e">Türkçe kelime anlamı</span><button class="anahtar" type="button" role="switch" data-a="trAc" aria-checked="' + ay.tr + '" aria-labelledby="tr-e"></button></div>' +
       '<div class="ayar"><span>Kitap paketi</span><small>' + (P ? 'Yüklü · ' + P.sayilar.cumleler.toLocaleString('tr-TR') + ' cümle' : 'Yüklü değil') + '</small></div>' +
@@ -263,7 +262,6 @@ var App = (function () {
         var dur = document.getElementById('paket-durum');
         paketYukle(el.files[0], function (m) { if (dur) dur.textContent = m; });
       } else if (d === 'sinavTarihi') { D.ayar.sinavTarihi = el.value; Depo.kaydet(); bildir('Sınav tarihi kaydedildi'); }
-      else if (d === 'gunluk') { D.ayar.gunluk = +el.value; Depo.kaydet(); bildir('Günlük süre kaydedildi'); }
       else if (A.degisim) A.degisim(el, e);
     });
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape') kapatPencere(); });

@@ -28,11 +28,10 @@ dogru(await s.isVisible('nav.sekme'), 'yeniden açınca paket IndexedDB\'den oku
 await s.goto(S.url + '#/ayarlar'); await bekle(300);
 await s.fill('input[data-d=sinavTarihi]', '2027-05-15');
 await s.dispatchEvent('input[data-d=sinavTarihi]', 'change');
-await s.selectOption('select[data-d=gunluk]', '20');
 await s.click('[data-a=boyut][data-v="2"]');
 await s.reload(); await bekle(400);
 dogru(await s.inputValue('input[data-d=sinavTarihi]') === '2027-05-15', 'sınav tarihi kalıcı');
-dogru(await s.inputValue('select[data-d=gunluk]') === '20', 'günlük süre kalıcı');
+dogru(await s.isHidden('select[data-d=gunluk]'), 'günlük süre ayarı yok');
 dogru(await s.getAttribute('[data-a=boyut][data-v="2"]', 'aria-pressed') === 'true', 'metin boyutu kalıcı');
 
 // 3. Yedek al / yükle (birleştirme)

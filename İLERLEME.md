@@ -98,3 +98,10 @@ Tek kaynak: `TOPIK_proje_bilgi_paketi.md`. Bölüm 0 kuralları her şeyden önc
 - Uygulama: Sınav → "Resmî sınav paketini yükle" (cihaza bir kez, IndexedDB). 12 sınav listelenir; sınav açılınca resmî anahtar paketten gelir. Dinleme/okuma ekranında sorular, şıklar ve resimler; şıkka dokunmak işaretler; aynı zamanlayıcı (60/70 dk) ve "Bitir ve puanla"; yanlış sorular turuncu kenarlı, doğru şık kesik çizgili. "Sınav MP3'lerini ekle": `topik-102-dinleme.mp3` biçimindeki dosyalar sınavına kendiliğinden eşlenir.
 - Güvenlik: paket dosyadan geldiği için uygulama HTML'i yeniden süzer; resimler yalnızca `data:image/png|jpeg;base64`. Zararlı HTML'li sahte paketle denendi: metin olarak görünür, çalışmaz.
 - `test/topik_test.mjs` **geçti** (yanlış dosyanın reddi, 12 sınav, kalıcılık, MP3 eşleme, 50 soru + resim + MP3, puan 20, 40 yanlış, okuma 50 soru, zararlı HTML). Önceki testlerin hepsi yeniden geçti. Yayın JS 97,6 KB.
+
+## Ek: Kategori kategori rastgele tekrar (tamam)
+
+- Kullanıcı ve partneri iki kitabı bitirdi; uygulama yalnızca tekrar için kullanılacak (kullanıcı isteği). "Bugün" sekmesi **Tekrar** oldu: Karışık, Gramer, Kelime, Diyalog, Dikte (cihazda Korece ses varsa), Dinleme (kitabın MP3'leri eklendiyse), Hangul ve okunuş. Dokununca o kategoriden 20 soruluk tur başlar; tur sonunda "20 soru daha".
+- Sorular iki kitabın her yerinden rastgele. Kitap sırası, ünite kilidi ve doğruluk eşiği kaldırıldı. Yanlış yapılanlar (Leitner, vadesi gelenler) her turun en çok yarısını doldurur, gerisi rastgele. Karışıkta türler dengeli (9 yerde gramer 3, kelime 3, diyalog/dikte/dinleme birer); Hangul yalnızca kendi kategorisinde.
+- Kaldırılanlar: günlük süre ayarı (10/15/20 dk), "Bugün X / Y dk", haftalık şerit, günün eki, süre sayımı. Kategori kartlarında son cevapların doğru oranı (%) ve VK1/VK2 hâkimiyet çubukları kaldı.
+- Testler güncellendi (kategori seçimi, yalnızca kelime/gramer turu, iki kitaptan karışım, Hangul'suz karışık, "20 soru daha") ve tüm testler yeniden **geçti**.
