@@ -7,9 +7,8 @@ export default async function ({ s, S, bekle, dogru }) {
     const x = await s.evaluate(() => App.oturumSoru());
     tipSay[x.tip] = (tipSay[x.tip] || 0) + 1; const yanlis = tipSay[x.tip] % 2 === 0;
     if (x.tip === 'dk' || x.tip === 'dn') { await s.click('[data-a=bilmiyorum]').catch(() => {}); return x; }
-    if (x.tip === 'ka') await s.click(`[data-a=oz][data-v="${yanlis ? 0 : 1}"]`);
-    else if (['ay', 'hk', 'ok'].includes(x.tip)) {
-      const j = await s.evaluate(([x, y]) => { const hedef = x.tip === 'ay' ? x.key.slice(2) : x.tip === 'hk' ? x.i : 0; const k = x.sec.indexOf(hedef); return y ? (k + 1) % x.sec.length : k; }, [x, yanlis]);
+    if (['ay', 'km', 'kr'].includes(x.tip)) {
+      const j = await s.evaluate(([x, y]) => { const k = x.tip === 'ay' ? x.sec.indexOf(x.key.slice(2)) : x.sec.findIndex(i => Veri.P.kelimeler[i].en === Veri.W[x.key].en); return y ? (k + 1) % x.sec.length : k; }, [x, yanlis]);
       await s.click(`.secenekler button[data-v="${j}"]`); await s.click('[data-a=kontrol]');
     } else if (x.tip === 'sr') {
       const ids = await s.evaluate(k => Veri.D[k].ids, x.key);
@@ -23,9 +22,9 @@ export default async function ({ s, S, bekle, dogru }) {
     const muhur = await s.isVisible('.muhur');
     const key = x.tip + (yanlis ? '-yanlis' : '-dogru');
     if (!gorulen[key]) { gorulen[key] = 1; await s.screenshot({ path: ekran(key), fullPage: true }); }
-    const ok = x.tip === 'ka' ? true : yanlis ? !muhur && await s.isVisible('#geri .yanlis, #geri .dogru-sira, #geri p') : muhur;
+    const ok = yanlis ? !muhur && await s.isVisible('#geri .yanlis, #geri .dogru-sira, #geri p') : muhur;
     sonuc[key] = (sonuc[key] || true) && ok;
-    if (x.tip !== 'ka' && !x.tekrar) {
+    if (!x.tekrar) {
       // kaynak etiketi her soruda
       const kaynak = await s.evaluate(() => !!document.querySelector('#soru .kaynak, #geri .kaynak'));
       if (!kaynak) sonuc['kaynak-' + x.tip] = false;
@@ -34,9 +33,8 @@ export default async function ({ s, S, bekle, dogru }) {
   }
   async function calis(unite, b, sayac) {
     await s.evaluate(([u, b]) => {
-      const d = Depo.D; d.oturum = null; d.ayar.hangulAtla = !u.startsWith('VK1 1-');
-      Veri.Gl.filter(g => g.u.k === u).forEach(g => { d.bas[g.id] = { b, seri: 0 }; });
-      (Veri.WU[u] || []).slice(0, 2).forEach((w, i) => { d.srs[w.key] = { k: 2, n: i % 2 ? 1 : 2, d: 0, s: 1 }; });
+      const d = Depo.D; d.oturum = null;
+      (Veri.WU[u] || []).slice(0, 4).forEach(w => { d.srs[w.key] = { k: 2, n: 2, d: 0, s: 1 }; });
       Depo.kaydet();
     }, [unite, b]);
     await s.evaluate(u => App.uniteOturumu(u), unite); await bekle(250);
@@ -47,20 +45,20 @@ export default async function ({ s, S, bekle, dogru }) {
     }
   }
   const sayac = { n: 0 };
-  for (const [u, b] of [['VK1 2-1', 1], ['VK1 3-2', 2], ['VK1 4-1', 3], ['VK2 3-3', 2], ['VK2 5-2', 3], ['VK1 6-3', 1], ['VK2 7-1', 2], ['VK1 1-2', 1], ['VK1 1-3', 1], ['VK2 1-2', 2], ['VK2 1-3', 2], ['VK2 4-3', 2], ['VK2 5-1', 2], ['VK2 2-1', 1], ['VK1 5-2', 1], ['VK2 1-2', 2], ['VK2 4-3', 2], ['VK2 5-1', 2], ['VK2 1-3', 2], ['VK2 1-2', 2], ['VK2 4-3', 2]]) await calis(u, b, sayac);
+  for (const u of ['VK1 2-1', 'VK1 3-2', 'VK1 4-1', 'VK2 3-3', 'VK2 5-2', 'VK1 5-1', 'VK2 1-2', 'VK2 1-3', 'VK2 4-3', 'VK2 5-1', 'VK2 2-1', 'VK1 5-2', 'VK1 3-3', 'VK2 3-1']) await calis(u, 0, sayac);
   // ipucu soruları rastgele seçimde seyrek: her ipucu sorusunu bir kez doğrudan sor
   await s.evaluate(() => {
     const sor = [];
-    Veri.Gl.forEach(g => App.gramerSorulari(g, 2).filter(q => q.tip === 'tp').forEach(q => { q.key = 'g:' + g.id; q.b = 2; sor.push(q); }));
-    Depo.D.oturum = { sorular: sor, i: 0, sonuc: [], ts: Date.now(), kapsam: null, tekrar: [] }; location.hash = '#/oturum'; App.rota();
+    Veri.Gl.forEach(g => App.gramerSorulari(g).filter(q => q.tip === 'tp').forEach(q => { q.key = 'g:' + g.id; sor.push(q); }));
+    Depo.D.oturum = { sorular: sor, i: 0, sonuc: [], ts: Date.now(), kapsam: null, kat: 'g', ek: 0, cik: 0 }; location.hash = '#/oturum'; App.rota();
   });
   await bekle(200);
   for (let i = 0; i < 4; i++) { await cevapla(); await s.click('[data-a=sonraki]'); await bekle(60); }
   console.log('  tp soru sayısı:', await s.evaluate(() => Veri.Gl.reduce((t, g) => t + g.I.length, 0)));
   console.log('  görülen:', Object.keys(gorulen).sort().join(' '));
-  for (const t of ['bo', 'ck', 'tb', 'tp', 'ay', 'ka', 'ak', 'sr', 'hk', 'ok']) {
+  for (const t of ['bo', 'ck', 'tb', 'tp', 'ay', 'km', 'kr', 'ak', 'sr']) {
     dogru(gorulen[t + '-dogru'] && sonuc[t + '-dogru'], `${t}: doğru cevap → mühür`);
-    dogru(t === 'ka' || (gorulen[t + '-yanlis'] && sonuc[t + '-yanlis']), `${t}: yanlış cevap → fark + doğrusu`);
+    dogru((gorulen[t + '-yanlis'] && sonuc[t + '-yanlis']), `${t}: yanlış cevap → fark + doğrusu`);
   }
   dogru(!Object.keys(sonuc).some(k => k.startsWith('kaynak-')), 'her soruda kaynak etiketi: ' + Object.keys(sonuc).filter(k => k.startsWith('kaynak-')).join(','));
   // soruda_kullanma ve tip_yanlis hiçbir soruda yok

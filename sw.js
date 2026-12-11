@@ -12,7 +12,9 @@ self.addEventListener('activate', function (e) {
 });
 self.addEventListener('fetch', function (e) {
   var r = e.request;
-  if (r.method !== 'GET' || new URL(r.url).origin !== location.origin) return;
+  var u = new URL(r.url);
+  // şifreli paketler bir kez indirilip IndexedDB'ye yazılır; önbelleğe alınmaz
+  if (r.method !== 'GET' || u.origin !== location.origin || u.pathname.indexOf('/paket/') >= 0) return;
   if (r.mode === 'navigate') {
     e.respondWith(caches.match('index.html').then(function (c) { return c || fetch(r); }));
     return;

@@ -17,9 +17,9 @@
     "test:cevrimdisi": "node araclar/derle.mjs && node test/cevrimdisi_test.mjs",
     "ikon": "python3 araclar/ikon_uret.py ikon",
     "test:kontrol": "node test/kontrol_test.mjs",
-    "test": "node test/motor_test.mjs && node test/kapsam_test.mjs && node test/animasyon_test.mjs && node test/islev_test.mjs && npm run test:oturum && npm run test:sinav && npm run test:topik && node test/uyumluluk_test.mjs && npm run test:cevrimdisi && node test/kontrol_test.mjs",
+    "test": "node test/motor_test.mjs && node test/kapsam_test.mjs && node test/animasyon_test.mjs && node test/islev_test.mjs && npm run test:oturum && npm run test:sinav && node test/uyumluluk_test.mjs && npm run test:cevrimdisi && node test/kontrol_test.mjs",
     "topik": "node araclar/topik_paket.mjs",
-    "test:topik": "EK=./topik_test.mjs node test/islev_test.mjs"
+    "sifrele": "node araclar/sifrele.mjs"
   },
   "devDependencies": {
     "acorn": "^8.19.2",

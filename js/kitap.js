@@ -87,7 +87,6 @@
       if (b !== bolum) {
         bolum = b;
         s += '<p class="bolum">' + b + '. Bölüm' + (u.hangul ? ' · Hangul' : '') + '</p>';
-        if (u.hangul) s += '<div class="atla"><small class="kaynak" style="margin:0">' + (D.ayar.hangulAtla ? 'Hangul atlandı: sorularda gelmez.' : 'Hangul\'u biliyorsan atla.') + '</small><button class="acik" type="button" data-a="hangulAtla">' + (D.ayar.hangulAtla ? 'Hangul\'u geri al' : 'Biliyorum, atla') + '</button></div>';
       }
       var alt = u.hangul ? u.ham.islev : u.ozet ? 'Bölüm tekrarı: dinleme ve kelimeler' : u.g.map(function (g) { return g.yapi; }).join(' · ');
       var bas = u.ozet ? u.unite : u.ham.baslik_ko;
@@ -97,11 +96,6 @@
     return s + '</div>';
   }
   E.kitapSec = function (el) { location.hash = '#/kitap/' + el.dataset.v; };
-  E.hangulAtla = function () {
-    var D = Depo.D; D.ayar.hangulAtla = !D.ayar.hangulAtla;
-    if (D.acik.indexOf('VK1 2-1') < 0) D.acik.push('VK1 2-1');
-    Depo.kaydet(); A.rota();
-  };
   var sonKitap = 'VK1';
   A.ekranlar.kitap = function (p) {
     var kitap = p[0] === 'VK2' ? 'VK2' : p[0] === 'VK1' ? 'VK1' : sonKitap; sonKitap = kitap;
@@ -200,7 +194,7 @@
   function diyalog(u) {
     var C = (Veri.CU[u.k] || []).filter(function (c) { return c.tur === 'diyalog'; });
     if (!C.length) return '<p class="bos">Bu ünitede diyalog yok.</p>';
-    return '<section>' + (A.mp3Oynatici ? A.mp3Oynatici(u, '대화') : '') + '<p class="not" style="margin-top:0">Satıra dokun: kitabın İngilizcesi açılır.</p>' + hepsiBtn() + '<div class="diyalog' + (u.kitap === 'VK2' ? ' vk2' : '') + ' ko" style="margin-top:.5rem">' + C.map(function (c) {
+    return '<section>' + '<p class="not" style="margin-top:0">Satıra dokun: kitabın İngilizcesi açılır.</p>' + hepsiBtn() + '<div class="diyalog' + (u.kitap === 'VK2' ? ' vk2' : '') + ' ko" style="margin-top:.5rem">' + C.map(function (c) {
       return '<p data-k="c:' + esc(c.id) + '" data-a="satir" role="button" tabindex="0" aria-expanded="false"><span class="kim">' + esc(c.konusan) + '</span><span>' + esc(c.ko) + '<span class="en" hidden>' + esc(c.en_kitaptan) + '</span></span></p>' + (c.not ? '<p class="hata-not" style="display:block;padding-left:3.75rem">' + esc(c.not) + '</p>' : '');
     }).join('') + '</div><p class="kaynak">' + esc(C[0].bolum) + ' · ' + u.kitap + ' s. ' + uniq(C.map(function (c) { return c.sayfa; })).join(', ') + '</p></section>';
   }

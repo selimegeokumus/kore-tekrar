@@ -5,9 +5,9 @@ var Depo = (function () {
   function bos() {
     return {
       v: 1, guncel: 0,
-      ayar: { sinavTarihi: '', boyut: 1, tr: true, hangulAtla: false, klavye: false, anaEkran: false },
-      srs: {}, bas: {}, log: [], gunler: {}, oturum: null, rapor: [], acik: [],
-      sinav: { denemeler: [], yazilar: {} }, mp3: {}
+      ayar: { sinavTarihi: '', boyut: 1, tr: true, klavye: false, anaEkran: false },
+      srs: {}, log: [], yanlis: {}, oturum: null, rapor: [],
+      sinav: { denemeler: [], yazilar: {} }
     };
   }
   function tamamla(x) {
@@ -29,7 +29,7 @@ var Depo = (function () {
     catch (e) { if (!uyarildi && self.App) { uyarildi = true; App.bildir('Kayıt yapılamadı: cihaz belleği dolu olabilir. Yedek al.'); } }
   }
 
-  // IndexedDB: 'kv' (paket, pdf) ve 'mp3'
+  // IndexedDB: 'kv' (kitap ve sınav paketi); 'mp3' eski sürümden kaldı, boş
   function db() {
     if (dbS) return dbS;
     dbS = new Promise(function (ok, red) {
@@ -62,23 +62,20 @@ var Depo = (function () {
     if (!y || y.tur !== 'kore-tekrar-yedek' || y.v !== 1 || !y.veri || y.veri.v !== 1 || typeof y.veri.srs !== 'object') throw new Error('Bu metin bir Kore Tekrar yedeği değil.');
     return tamamla(y.veri);
   }
+  // Yedek birleştirme: her kayıtta daha yeni olan kazanır; hiçbir şey silinmez
   function birlestir(b) {
     var a = D, k;
-    for (k in b.srs) if (!a.srs[k] || (b.srs[k].s || 0) > (a.srs[k].s || 0)) { a.srs[k] = b.srs[k]; if (b.bas[k.slice(2)]) a.bas[k.slice(2)] = b.bas[k.slice(2)]; }
-    for (k in b.bas) if (!a.bas[k]) a.bas[k] = b.bas[k];
+    for (k in b.srs) if (!a.srs[k] || (b.srs[k].s || 0) > (a.srs[k].s || 0)) a.srs[k] = b.srs[k];
+    for (k in b.yanlis) if (!a.yanlis[k] || (b.yanlis[k].s || 0) > (a.yanlis[k].s || 0)) a.yanlis[k] = b.yanlis[k];
     var gor = {}; a.log.forEach(function (l) { gor[l[0] + l[1]] = 1; });
     b.log.forEach(function (l) { if (!gor[l[0] + l[1]]) a.log.push(l); });
     a.log.sort(function (x, y) { return x[0] - y[0]; });
     if (a.log.length > 6000) a.log = a.log.slice(-6000);
-    for (k in b.gunler) a.gunler[k] = Math.max(a.gunler[k] || 0, b.gunler[k]);
     var r = {}; a.rapor.forEach(function (x) { r[x.ts] = 1; }); b.rapor.forEach(function (x) { if (!r[x.ts]) a.rapor.push(x); });
-    b.acik.forEach(function (x) { if (a.acik.indexOf(x) < 0) a.acik.push(x); });
     var dn = {}; a.sinav.denemeler.forEach(function (x) { dn[x.id] = x; });
     b.sinav.denemeler.forEach(function (x) {
       var y = dn[x.id]; if (!y) { a.sinav.denemeler.push(x); return; }
-      var ts = {}; y.sonuclar.forEach(function (s) { ts[s.ts] = 1; });
-      x.sonuclar.forEach(function (s) { if (!ts[s.ts]) y.sonuclar.push(s); });
-      ['d', 'o'].forEach(function (b2) { if (!y.anahtar[b2].some(Boolean)) y.anahtar[b2] = x.anahtar[b2]; });
+      ['d', 'o'].forEach(function (s2) { if (y.puan[s2] == null && x.puan[s2] != null) { y.puan[s2] = x.puan[s2]; y.cevap[s2] = x.cevap[s2]; y.bas[s2] = x.bas[s2]; } });
     });
     for (k in b.sinav.yazilar) if (!a.sinav.yazilar[k]) a.sinav.yazilar[k] = b.sinav.yazilar[k];
     if ((b.guncel || 0) > (a.guncel || 0)) a.ayar = b.ayar;

@@ -152,41 +152,71 @@ var App = (function () {
     ciz('<div class="ekran">' +
       '<div class="wg" aria-hidden="true" style="margin:1.25rem 0 1.125rem"><span>&nbsp;</span><span>&nbsp;</span><span>&nbsp;</span></div>' +
       '<h1>Kitap paketi gerekli</h1>' +
-      '<p style="margin:10px 0 0">Bu uygulama Vitamin Korean 1–2\'nin cümleleriyle çalışır. Kitap metinleri telif nedeniyle sitede yok; sana gönderilen paketi bir kez yükle.</p>' +
+      '<p style="margin:10px 0 0">Bu uygulama Vitamin Korean 1–2\'nin cümleleriyle çalışır. Kitap metinleri sitede şifreli durur; şifreyi bir kez gir.</p>' +
       '<ol class="adimlar">' +
       '<li' + (standalone() ? ' class="tamam"' : '') + '><span>Uygulamayı ana ekrana ekle<small>Safari\'de Paylaş → Ana Ekrana Ekle. Uygulamayı hep o simgeden aç: ilerlemen böyle silinmez.</small></span></li>' +
-      '<li><span>kitap_paketi.json dosyasını yükle<small>AirDrop veya Dosyalar\'dan seç.</small></span></li>' +
+      '<li><span>Paket şifresini gir<small>Kitap ve resmî sınav paketleri şifreli olarak indirilir, cihazda kalır.</small></span></li>' +
       '<li><span>Korece klavyeyi ekle<small>Ayarlar → Genel → Klavye → Klavyeler → Korece</small></span></li>' +
       '</ol>' +
-      '<label class="buton dosya-sec" style="display:grid;place-items:center">Paketi seç<input type="file" accept=".json,application/json" data-d="paket"></label>' +
-      '<p class="not" id="paket-durum" role="status">Paket yalnızca bu cihazda kalır. İnternet bağlantısı gerekmez.</p>' +
+      paketFormu('kitap') +
+      '<label class="acik dosya-sec" style="display:inline-flex;align-items:center;min-height:44px">ya da kitap_paketi.json dosyasından yükle<input type="file" accept=".json,application/json" data-d="paket"></label>' +
       '<p class="not"><a class="bag" href="#/ayarlar">Ayarlar</a> · yedeğin varsa paketten sonra Ayarlar\'dan yükleyebilirsin.</p>' +
       '</div>');
   };
+  function paketMetin(metin, durum, son) {
+    var P;
+    try { P = JSON.parse(metin); Veri.dogrula(P); } catch (e) { durum('Paket okunamadı: ' + e.message); return Promise.resolve(); }
+    return Depo.koy('kv', 'paket', P).then(function () {
+      Veri.hazirla(P);
+      durum('Paket yüklendi.');
+      bildir('Kitap paketi yüklendi: ' + P.sayilar.cumleler + ' cümle, ' + P.sayilar.kelimeler + ' kelime.');
+      if (son !== false) { if (location.hash === '#/bugun' || !location.hash) rota(); else location.hash = '#/bugun'; }
+    }).catch(function (e) { durum('Paket kaydedilemedi: ' + (e && e.message || e)); });
+  }
   function paketYukle(dosya, durum) {
     durum = durum || function () {};
     durum('Paket okunuyor…');
     var r = new FileReader();
-    r.onload = function () {
-      var P;
-      try { P = JSON.parse(r.result); Veri.dogrula(P); } catch (e) { durum('Paket okunamadı: ' + e.message); return; }
-      Depo.koy('kv', 'paket', P).then(function () {
-        Veri.hazirla(P);
-        durum('Paket yüklendi.');
-        bildir('Kitap paketi yüklendi: ' + P.sayilar.cumleler + ' cümle, ' + P.sayilar.kelimeler + ' kelime.');
-        if (location.hash === '#/bugun' || !location.hash) rota(); else location.hash = '#/bugun';
-      }).catch(function (e) { durum('Paket kaydedilemedi: ' + (e && e.message || e)); });
-    };
+    r.onload = function () { paketMetin(r.result, durum); };
     r.onerror = function () { durum('Dosya okunamadı.'); };
     r.readAsText(dosya);
   }
+  // Şifreli paketler (paket/*.bin): "KT1" + tuz(16) + iv(12) + AES-GCM; anahtar PBKDF2-SHA256 200 000 tur
+  function sifreCoz(buf, parola) {
+    var u = new Uint8Array(buf), cs = crypto.subtle;
+    if (u[0] !== 75 || u[1] !== 84 || u[2] !== 49) return Promise.reject(new Error('Paket bozuk'));
+    return cs.importKey('raw', new TextEncoder().encode(parola), 'PBKDF2', false, ['deriveKey'])
+      .then(function (k) { return cs.deriveKey({ name: 'PBKDF2', salt: u.subarray(3, 19), iterations: 200000, hash: 'SHA-256' }, k, { name: 'AES-GCM', length: 256 }, false, ['decrypt']); })
+      .then(function (k) { return cs.decrypt({ name: 'AES-GCM', iv: u.subarray(19, 31) }, k, u.subarray(31)); })
+      .then(function (b) { return new TextDecoder().decode(b); }, function (e) { throw e && e.message === 'Paket bozuk' ? e : new Error('Şifre yanlış'); });
+  }
+  function indir(ad, parola) {
+    return fetch('paket/' + ad + '.bin', { cache: 'no-store' }).then(function (r) { if (!r.ok) throw new Error('İndirilemedi (' + r.status + ')'); return r.arrayBuffer(); })
+      .then(function (b) { return sifreCoz(b, parola); });
+  }
+  function paketFormu(tur) {
+    return '<label class="not" for="parola" style="display:block;margin-top:1rem">Paket şifresi</label><input id="parola" class="giris" type="password" autocomplete="current-password" autocapitalize="characters" autocorrect="off" spellcheck="false" style="text-align:left;font-size:1rem;letter-spacing:.05em">' +
+      '<button class="buton" type="button" data-a="paketIndir" data-v="' + tur + '" style="margin-top:.5rem">İndir ve yükle</button><p class="not" id="paket-durum" role="status"></p>';
+  }
+  A.paketFormu = paketFormu;
+  eylem.paketIndir = function (el) {
+    var g = document.getElementById('parola'), p = g.value.trim().toUpperCase(), tur = el.dataset.v, dur = document.getElementById('paket-durum');
+    var durum = function (m) { dur.textContent = m; };
+    if (!p) { g.focus(); return; }
+    el.disabled = true;
+    var is = Promise.resolve();
+    if (tur !== 'topik') is = is.then(function () { durum('Kitap paketi indiriliyor…'); return indir('kitap', p); }).then(function (m) { return paketMetin(m, durum, false); });
+    is.then(function () { durum('Resmî sınav paketi indiriliyor (23 MB)…'); return indir('topik', p); })
+      .then(function (m) { return A.topikKoy(JSON.parse(m)); })
+      .then(function () { durum('Yüklendi.'); bildir('Paketler yüklendi'); kapatPencere(); if (tur === 'kitap') location.hash = '#/bugun'; else rota(); })
+      .catch(function (e) { el.disabled = false; durum((e && e.message) || 'Yüklenemedi'); });
+  };
 
   // ——— Ayarlar (bölüm 5) ———
   function sesVarMi() { return 'speechSynthesis' in window && speechSynthesis.getVoices().some(function (v) { return /^ko/i.test(v.lang); }); }
   A.sesVarMi = sesVarMi;
   ekranlar.ayarlar = function () {
     var P = Veri.P, ay = D.ayar, acikR = D.rapor.filter(function (r) { return !r.onay; });
-    var mp3 = Object.keys(D.mp3).length;
     ciz('<div class="ekran">' +
       '<div class="ust"><a href="#/bugun" class="acik sade">← Tekrar</a></div><h1>Ayarlar</h1>' +
       '<div style="margin-top:12px">' +
@@ -194,9 +224,8 @@ var App = (function () {
       '<div class="ayar"><span id="boy-e">Metin boyutu</span><span class="boyut" role="group" aria-labelledby="boy-e">' + ['A−', 'A', 'A+'].map(function (t, i) { return '<button type="button" data-a="boyut" data-v="' + i + '" aria-pressed="' + (ay.boyut === i) + '">' + t + '</button>'; }).join('') + '</span></div>' +
       '<div class="ayar"><span id="tr-e">Türkçe kelime anlamı</span><button class="anahtar" type="button" role="switch" data-a="trAc" aria-checked="' + ay.tr + '" aria-labelledby="tr-e"></button></div>' +
       '<div class="ayar"><span>Kitap paketi</span><small>' + (P ? 'Yüklü · ' + P.sayilar.cumleler.toLocaleString('tr-TR') + ' cümle' : 'Yüklü değil') + '</small></div>' +
-      '<label class="ayar dosya-sec"><span class="bag">' + (P ? 'Paketi yeniden yükle' : 'Paketi seç') + '</span><small id="paket-durum" role="status"></small><input type="file" accept=".json,application/json" data-d="paket"></label>' +
+      '<button class="ayar acik sade" type="button" data-a="paketPencere" style="width:100%;color:inherit;font:inherit"><span>Paketleri yeniden indir</span><small>Şifreyle, güncel sürüm</small></button>' +
       (P ? '<div class="ayar"><span>Çekim motoru</span><small>' + (Veri.motorTamam ? 'Kitap testleri geçti · çekim alıştırması açık' : 'Kitap testleri geçmedi · çekim alıştırması kapalı') + '</small></div>' : '') +
-      '<a class="ayar" href="#/sinav/mp3" style="color:inherit;text-decoration:none"><span>MP3\'ler</span><small>' + mp3 + ' dosya eşlendi ›</small></a>' +
       '<div class="ayar"><span>Korece ses (dikte)</span><small id="ses-durum">' + (sesVarMi() ? 'Var · bilgisayar sesi' : 'Bu cihazda Korece ses yok') + '</small></div>' +
       (sesVarMi() ? '' : '<p class="not" id="ses-yonerge">Bu cihazda Korece ses yok: Ayarlar → Erişilebilirlik → Seslendirilen İçerik → Sesler → Korece. Ses yokken dikte soruları sorulmaz.</p>') +
       '<button class="ayar acik sade" type="button" data-a="yedekAl" style="width:100%;color:inherit;font:inherit"><span>Yedek al</span><small>Panoya kopyalar</small></button>' +
@@ -209,6 +238,7 @@ var App = (function () {
       '<p class="not">Uygulamayı hep ana ekrandaki simgeden aç; Safari sekmesindeki veriler ayrı tutulur.</p>' +
       '</div>');
   };
+  eylem.paketPencere = function () { pencere('<h2>Paketleri yeniden indir</h2><p class="not">İlerlemen silinmez.</p>' + paketFormu('hepsi') + '<button class="buton ikinci" type="button" data-a="kapat">Kapat</button>', 'Paketleri yeniden indir'); };
   eylem.boyut = function (el) { D.ayar.boyut = +el.dataset.v; Depo.kaydet(); boyutUygula(); rota(); };
   eylem.trAc = function () { D.ayar.tr = !D.ayar.tr; Depo.kaydet(); rota(); };
   eylem.raporOnay = function (el) { D.rapor.forEach(function (r) { if (String(r.ts) === el.dataset.v) r.onay = true; }); Depo.kaydet(); rota(); };

@@ -54,7 +54,10 @@ async function bolum(no, t) {
 }
 const sinavlar = [];
 for (const no of Object.keys(YIL).map(Number)) {
-  sinavlar.push({ no, yil: YIL[no], ad: `${no}. TOPIK II (${YIL[no]})`, d: await bolum(no, 'h'), o: await bolum(no, 'r'), mp3: `topik-${no}-dinleme.mp3` });
+  const ses = ayikla(kay + `exam_${no}_2_h.js`).deg.Exam_mp3;
+  if (!/^mp3\/[\w.-]+\.mp3$/.test(ses)) throw new Error(no + ' MP3 yolu');
+  // Dinleme kaydı kopyalanmaz: uygulama resmî siteden akışla çalar
+  sinavlar.push({ no, yil: YIL[no], ad: `${no}. TOPIK II (${YIL[no]})`, d: await bolum(no, 'h'), o: await bolum(no, 'r'), ses: `${SITE}/asset/exam/exam${no}/${ses}` });
   process.stdout.write(no + ' ');
 }
 const P = { tur: 'kore-tekrar-topik-paketi', v: 1, uretim: new Date().toISOString(), kaynak: '한국어능력시험 기출문제, 국립국제교육원 (topik.go.kr). Ticari olmayan kişisel çalışma için.', sinavlar };
