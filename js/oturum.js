@@ -200,7 +200,7 @@
     var p1 = A.hakim(function (k) { return k.indexOf('VK1') === 0; }, 100), p2 = A.hakim(function (k) { return k.indexOf('VK2') === 0; }, 100);
     s += '<div class="hakim" aria-label="Hâkimiyet: son 100 cevabın doğru oranı">' + [['VK1', p1], ['VK2', p2]].map(function (x) {
       return A.etiket(x[0], x[0]) + '<div class="cubuk"><i style="width:' + (x[1] || 0) + '%;background:var(--' + x[0].toLowerCase() + ')"></i></div>' + A.yuzde(x[1]);
-    }).join('') + '</div><p class="kaynak">Yüzdeler: son cevaplarındaki doğru oranı. Yanlış yaptıkların ertesi gün öncelikle geri gelir. Tahmini TOPIK puanı yok; gerçek puan Sınav sekmesinde.</p></div>';
+    }).join('') + '</div><p class="kaynak">Yüzdeler: son cevaplarındaki doğru oranı. Yanlış yaptıkların ertesi gün öncelikle geri gelir.</p></div>';
     A.ciz(s);
   };
   function baslat(kat) {
