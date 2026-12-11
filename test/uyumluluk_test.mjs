@@ -11,6 +11,13 @@ for (const f of js) {
   const kodsuz = src.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/[^\n]*/g, '').replace(/'(?:\\.|[^'\\])*'|"(?:\\.|[^"\\])*"/g, "''");
   for (const r of YASAK_JS) if (r.test(kodsuz)) { hata++; console.log('✗ yasak:', f, r); }
 }
+// Bölüm 0.1: arayüz kodunda kaynaksız Korece yok. İzinli: motor.js (biçimbilim kuralları) ve K3 kararındaki sabitler.
+const IZINLI = ['참', '잘했어요', '듣기', '쓰기', '읽기'];
+for (const f of js.filter(f => f !== 'js/motor.js')) {
+  const src = readFileSync(kok + f, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/[^\n]*/g, '');
+  const bul = (src.match(/[\u1100-\u11FF\u3131-\u318E\uAC00-\uD7A3]+/g) || []).filter(x => !IZINLI.includes(x));
+  if (bul.length) console.log('ℹ Korece literal', f + ':', [...new Set(bul)].join(' '));
+}
 const css = readFileSync(kok + 'css/app.css', 'utf8') + readFileSync(kok + 'index.html', 'utf8');
 for (const r of [/:has\(/, /@container/, /color-mix/, /light-dark/, /oklch/, /\d(dvh|svh|lvh)\b/, /<dialog/, /text-wrap/, /100vh/, /@layer/, /&\s*\{/])
   if (r.test(css)) { hata++; console.log('✗ yasak CSS/HTML:', r); }

@@ -138,7 +138,7 @@ var App = (function () {
     Array.prototype.forEach.call(sekme.querySelectorAll('a'), function (a) { if (a.dataset.s === s) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
     $e.className = '';
     var f = ekranlar[ad] || ekranlar.bugun;
-    var onceki = $e.dataset.r, yeni = ad + '/' + (p[1] || '');
+    var onceki = $e.dataset.r, yeni = ad + '/' + p.slice(1, 3).join('/');
     f(p.slice(1));
     if (onceki !== yeni) { $e.scrollTop = 0; $e.classList.add('solma'); }
     $e.dataset.r = yeni;
