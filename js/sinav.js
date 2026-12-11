@@ -1,5 +1,5 @@
 // Sınav sekmesi: topik.go.kr'deki resmî TOPIK II geçmiş sınavları (sorular ve anahtar şifreli paketten,
-// dinleme kaydı resmî siteden akışla) + yazma alanı 51–54 (puanlamaz; sayar ve üslubu denetler).
+// dinleme kaydı resmî siteden akışla).
 (function (A) {
   'use strict';
   var esc = A.esc, E = A.eylem, V = Veri;
@@ -44,7 +44,7 @@
     if (!x) return null;
     return {
       dogru: +t[p[2]].anahtar[i - 1], ad: t.ad + ' · ' + BOLUM[p[2]].ad + ' ' + i,
-      html: (p[2] === 'd' ? sesHtml(t) + '<p class="kaynak" style="margin-top:0">Dinleme sorusu: kayıtta ' + i + '. soruyu bul.</p>' : '') + (y ? yon(y) : '') + soruGovde(x),
+      html: (y ? yon(y) : '') + soruGovde(x),
       sec: function () { return secenek(x, i, 0, 0, false, 'sec').replace('class="ts-sec', 'class="secenekler ts-sec'); }
     };
   };
@@ -68,7 +68,7 @@
         return '<a class="sinav" href="#/sinav/t/' + t.no + '"><b>' + esc(t.ad) + '</b><small>' + ['d', 'o'].map(function (b) { return BOLUM[b].ad + ': ' + (d ? durum(d, b) : 'başlanmadı'); }).join(' · ') + '</small></a>';
       }).join('') + '<p class="kaynak">' + esc(TP.kaynak) + ' Dinleme kaydı resmî siteden çalınır (internet gerekir).</p>';
     }
-    s += '<a class="sinav" href="#/sinav/yazma/53"><b>Yazma alıştırması · 51–54</b><small>Kareli yazma alanı, karakter sayacı, üslup kontrolü. Puanlamaz.</small></a></div>';
+    s += '</div>';
     A.ciz(s);
   }
   function denemeEkran(d) {
@@ -79,13 +79,19 @@
       if (bitti) s += '<div class="sayac"><span>Puan <b>' + d.puan[b] + ' / 100</b></span><span><b>' + d.puan[b] / 2 + '</b> / 50 doğru</span></div>';
       else if (d.bas[b]) s += '<div class="sayac"><span>Kalan <b>' + saat(kalan(d, b)) + '</b></span><span><b>' + Object.keys(d.cevap[b]).length + '</b> / 50 işaretli</span></div>';
       s += '<a class="buton' + (bitti ? ' ikinci' : '') + '" href="#/sinav/t/' + d.paket + '/' + b + '" style="margin-top:.5rem">' + (bitti ? 'Cevaplarını gör' : d.bas[b] ? 'Devam et' : 'Başla (' + B.sure + ' dk)') + '</a>' +
-        (bitti ? '<button class="acik" type="button" data-a="yenidenCoz" data-v="' + b + '">Baştan çöz</button>' : '') + '</div>';
+        (bitti ? '<button class="acik" type="button" data-a="yenidenCoz" data-v="' + b + '">Baştan çöz</button>' : '') + gecmisHtml(d, b) + '</div>';
     });
-    A.ciz(s + '<p class="kaynak">Yanlış ve boş bıraktığın sorular Tekrar → Yanlışlarım\'a düşer.</p></div>');
+    A.ciz(s + '<p class="kaynak">Okumada yanlış ve boş bıraktığın sorular Tekrar → Yanlışlarım\'a düşer.</p></div>');
+  }
+  function gecmisHtml(d, b) {
+    var G = (d.gecmis || {})[b] || [];
+    if (!G.length) return '';
+    return '<div class="sayac"><span>Geçmiş: ' + G.map(function (g, i) { return (i + 1) + '. <b>' + g.puan + '</b>'; }).join(' · ') + '</span>' +
+      (G.length > 1 ? '<span>' + (G[G.length - 1].puan - G[0].puan >= 0 ? '+' : '') + (G[G.length - 1].puan - G[0].puan) + ' puan</span>' : '') + '</div>';
   }
   E.yenidenCoz = function (el) {
     var d = den(+A.rotaP[1]), b = el.dataset.v;
-    A.onay(BOLUM[b].ad + ' baştan çözülsün mü? Eski puan silinir.', 'Baştan çöz', function () { d.cevap[b] = {}; delete d.bas[b]; delete d.puan[b]; Depo.kaydet(); A.rota(); });
+    A.onay(BOLUM[b].ad + ' baştan çözülsün mü? İşaretler silinir, puan geçmişte kalır.', 'Baştan çöz', function () { d.cevap[b] = {}; delete d.bas[b]; delete d.puan[b]; Depo.kaydet(); A.rota(); });
   };
 
   // ——— soru kâğıdı (süreli, 1–50) ———
@@ -96,7 +102,11 @@
     var s = '<div class="ekran"><div class="ust"><a class="ikon sol" href="#/sinav/t/' + d.paket + '" aria-label="Sınav">' + A.ikon('geri') + '</a><h1>' + B.ad + ' · 1–50</h1><small>' + esc(d.ad) + '</small></div>' +
       '<div class="yapiskan"><div class="sayac" style="margin-top:0">' + (bitti ? '<span>Puan <b>' + d.puan[b] + ' / 100</b></span><span><b>' + d.puan[b] / 2 + '</b> / 50 doğru</span>' : '<span>Kalan <b id="kalan">' + saat(kalan(d, b)) + '</b></span><span><b id="isaretli">' + Object.keys(d.cevap[b]).length + '</b> / 50 işaretli</span>') + '</div>' +
       (b === 'd' ? sesHtml(t) : '') + '</div>';
-    if (bitti) s += '<p class="not">Kenarı turuncu sorular yanlış ya da boş; kesik çizgili daire resmî cevap.</p>';
+    if (bitti) {
+      s += '<p class="bolum">Soru türüne göre</p><table class="sonuc-tur"><tbody>' + turlar(d, b).map(function (x) {
+        var a = turAd(x.x); return '<tr' + (x.dg / x.top < 0.6 ? ' class="zayif"' : '') + '><td class="sayi">' + esc(a[0]) + '</td><td class="ko">' + esc(a[1]) + '</td><td class="sayi">' + x.dg + '/' + x.top + '</td></tr>';
+      }).join('') + '</tbody></table><p class="not">Kırmızı: yarısından azı doğru. Kenarı turuncu sorular yanlış ya da boş; kesik çizgili daire resmî cevap.</p>';
+    }
     s += t[b].ogeler.map(function (x) {
       if (x.t === 'x') return yon(x);
       var i = x.n, c = d.cevap[b][i], dg = +d.anahtar[b][i - 1];
@@ -120,85 +130,42 @@
     document.getElementById('isaretli').textContent = Object.keys(d.cevap[b]).length;
   };
   function bitir(d, b) {
-    // hiç işaret yoksa (açılıp bırakılmış bölüm) boşlar Yanlışlarım'ı doldurmasın
+    // Yalnızca okuma yanlışları Yanlışlarım'a düşer (dinlemede kayıtta soruya atlanamıyor; kullanıcı isteği).
+    // Hiç işaret yoksa (açılıp bırakılmış bölüm) boşlar Yanlışlarım'ı doldurmasın.
     var n = 0, isaret = Object.keys(d.cevap[b]).length;
     for (var i = 1; i <= 50; i++) {
       if (d.cevap[b][i] === +d.anahtar[b][i - 1]) n++;
-      else if (isaret) A.yanlisEkle({ tip: 'ts', key: 'ts:' + d.paket + ':' + b + ':' + i });
+      else if (isaret && b === 'o') A.yanlisEkle({ tip: 'ts', key: 'ts:' + d.paket + ':' + b + ':' + i });
     }
-    d.puan[b] = n * 2; Depo.kaydet(); A.rota();
+    d.puan[b] = n * 2;
+    // her çözüm geçmişte kalır ("Baştan çöz" silmez); soru türü dökümüyle
+    d.gecmis = d.gecmis || {}; (d.gecmis[b] = d.gecmis[b] || []).push({ ts: Date.now(), puan: n * 2, tur: turlar(d, b).map(function (x) { return [x.dg, x.top]; }) });
+    Depo.kaydet(); A.rota();
+  }
+  // Soru türleri: resmî yönerge blokları ("※ [1～3] …"); blok başına doğru / toplam
+  function turlar(d, b) {
+    var T = [], c = null;
+    topik(d.paket)[b].ogeler.forEach(function (x) {
+      if (x.t === 'x') { c = { x: x, dg: 0, top: 0 }; T.push(c); return; }
+      if (!c) { c = { x: null, dg: 0, top: 0 }; T.push(c); }
+      c.top++; if (d.cevap[b][x.n] === +d.anahtar[b][x.n - 1]) c.dg++;
+    });
+    return T.filter(function (x) { return x.top; });
+  }
+  function turAd(x) {
+    if (!x) return '';
+    var t = String(x.b).replace(/<[^>]*>/g, '').replace(/\u00a0/g, ' '), m = /\[(\d+)\s*[～~∼]\s*(\d+)\]/.exec(t);
+    t = t.replace(/^\s*※\s*/, '').replace(/\[[^\]]*\]\s*/, '').replace(/\s*\([^)]*점\)\s*$/, '');
+    return [m ? m[1] + '–' + m[2] : '', t];
   }
   E.kagitBitir = function () {
     var p = A.rotaP, d = den(+p[1]), b = p[2], bos = 50 - Object.keys(d.cevap[b]).length;
     A.onay((bos ? bos + ' soru boş. ' : '') + 'Bitirip puanlansın mı?', 'Bitir ve puanla', function () { clearInterval(zaman); bitir(d, b); });
   };
 
-  // ——— yazma alanı 51–54 ———
-  // Kitaptan bağlaçlar: yalnızca kitabın kelime dizininde olanlar gösterilir
-  var BAGLAC = ['그리고', '그래서', '그런데', '하지만', '그러면', '그럼', '또'];
-  var GOREV = { 51: ['Pratik metinde 2 boşluk', 'resmî üslup', null], 52: ['Açıklayıcı paragrafta 2 boşluk', 'yazı dili, cümle sonu -다', null], 53: ['Grafik/tablo yorumlama', 'yazı dili, cümle sonu -다', [200, 300]], 54: ['Fikir yazısı: giriş, gelişme, sonuç', 'yazı dili, cümle sonu -다', [600, 700]] };
-  function cumleler(t) { return t.split(/[.?!\n]+/).map(function (x) { return x.replace(/[\s"'”’)]+$/, ''); }).filter(function (x) { return /[가-힣]/.test(x); }); }
-  function denetle(t) {
-    t = A.nfc(t);
-    var C = cumleler(t);
-    return {
-      say: t.replace(/\n/g, '').length, yo: C.filter(function (c) { return /요$/.test(c); }).length, da: C.filter(function (c) { return /다$/.test(c); }).length,
-      resmi: C.filter(function (c) { return /니다$|니까$/.test(c); }).length, c: C.length,
-      baglac: kitapBaglac().map(function (w) { return { w: w, var_: new RegExp('(^|[\\s.,!?"\'])' + w.ko + '(?=[\\s,.!?]|$)').test(t) }; })
-    };
-  }
-  var bgl = null;
-  function kitapBaglac() {
-    if (!bgl) { var gor = {}; bgl = V.P.kelimeler.filter(function (w) { if (BAGLAC.indexOf(w.ko) < 0 || gor[w.ko]) return false; gor[w.ko] = 1; return true; }); }
-    return bgl;
-  }
-  function sayacHtml(r, no) {
-    var ar = GOREV[no][2], disi = ar && r.say > 0 && (r.say < ar[0] || r.say > ar[1]);
-    var s = '<div class="sayac"><span>Karakter <b' + (disi ? ' class="uyari"' : '') + '>' + r.say + '</b>' + (ar ? ' / ' + ar[0] + '–' + ar[1] : '') + '</span><span>-요 ile biten cümle: <b' + (r.yo ? ' class="uyari"' : '') + '>' + r.yo + '</b></span></div>';
-    s += '<div class="sayac"><span>' + (no === 51 ? '-ㅂ니다/습니다 ile biten: <b>' + r.resmi + '</b>' : '-다 ile biten cümle: <b>' + r.da + '</b>') + ' / ' + r.c + '</span></div>';
-    var u = [];
-    if (r.yo) u.push(no === 51 ? '-요 ile biten cümle resmî üslup değil.' : '52–54\'te -요 yerine yazı dili (-다) beklenir.');
-    if (no > 51 && r.c && r.da < r.c) u.push((r.c - r.da) + ' cümle -다 ile bitmiyor.');
-    if (no === 51 && r.c && r.resmi < r.c) u.push((r.c - r.resmi) + ' cümle -ㅂ니다/습니다 ile bitmiyor.');
-    if (disi) u.push('Hedef aralık ' + ar[0] + '–' + ar[1] + ' karakter (boşluk dahil).');
-    if (u.length) s += '<div class="rapor" role="status"><ul>' + u.map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ul></div>';
-    var kul = r.baglac.filter(function (b) { return b.var_; }).length;
-    return s + '<p class="bolum" style="margin-top:1rem">Kitaptaki bağlaçlar · kullandığın ' + kul + ' / ' + r.baglac.length + '</p><ul class="baglac">' + r.baglac.map(function (b) {
-      return '<li' + (b.var_ ? ' class="var"' : '') + '><span class="ko">' + esc(b.w.ko) + '</span> ' + esc(b.w.en) + ' <small class="kaynak">' + b.w.kitap + ' s. ' + b.w.sayfa.join(', ') + '</small>' + (b.var_ ? ' <b>✓ kullandın</b>' : '') + '</li>';
-    }).join('') + '</ul>';
-  }
-  function yazmaEkran(no) {
-    var t = S().yazilar[no] || '', G = GOREV[no];
-    var s = '<div class="ekran"><div class="ust"><a class="ikon sol" href="#/sinav" aria-label="Sınav">' + A.ikon('geri') + '</a><h1>Yazma · ' + no + '</h1></div>' +
-      '<div class="sekmeler" role="tablist">' + [51, 52, 53, 54].map(function (n) { return '<button type="button" data-a="yazNo" data-v="' + n + '"' + (n === no ? ' aria-current="page"' : '') + '>' + n + '</button>'; }).join('') + '</div>' +
-      '<div class="sinav"><b>' + G[0] + '</b><small>' + G[1] + (G[2] ? ' · ' + G[2][0] + '–' + G[2][1] + ' karakter' : '') + '</small></div>' +
-      '<label class="gizli" for="yazi">Yazın</label><textarea id="yazi" class="yazi ko" lang="ko" data-v="' + no + '" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Korece yaz">' + esc(t) + '</textarea>' +
-      '<div id="yazi-wg">' + (t ? A.wg(t.replace(/\n/g, ' '), 'yazi-wg') : '') + '</div><div id="yazi-sayac">' + sayacHtml(denetle(t), no) + '</div>' +
-      '<p class="kaynak" style="margin-top:8px">Uygulama yazıyı puanlamaz; yalnızca sayar ve üslubu kontrol eder.</p>';
-    if (no <= 52) s += '<p class="bolum" style="margin-top:1rem">51–52 hazırlığı: kitabın örnekleri</p>' +
-      V.Gl.filter(function (g) { return /ㅂ니다|야 하다/.test(g.yapi); }).map(function (g) { return '<div class="ayar"><span>' + A.gLink(g) + '<small style="display:block">' + g.u.k + ', s. ' + g.sayfa + '</small></span><button class="acik" type="button" data-a="uniteCalis" data-v="' + esc(g.u.k) + '">Çalış</button></div>'; }).join('');
-    A.ciz(s + '</div>');
-  }
-  E.yazNo = function (el) { location.replace('#/sinav/yazma/' + el.dataset.v); };
-  var yt = null;
-  document.addEventListener('input', function (e) {
-    if (e.target.id !== 'yazi') return;
-    var el = e.target, t = el.value, no = +el.dataset.v;
-    S().yazilar[no] = t;
-    clearTimeout(yt); yt = setTimeout(function () { yt = null; Depo.kaydet(); }, 400);
-    document.getElementById('yazi-wg').innerHTML = t ? A.wg(t.replace(/\n/g, ' '), 'yazi-wg') : '';
-    document.getElementById('yazi-sayac').innerHTML = sayacHtml(denetle(t), no);
-  });
-  A.yazmaDenetle = denetle;
-  // uygulama kapanırken bekleyen yazıyı kaydet
-  function bosalt() { if (yt) { clearTimeout(yt); yt = null; Depo.kaydet(); } }
-  window.addEventListener('pagehide', bosalt);
-  document.addEventListener('visibilitychange', function () { if (document.hidden) bosalt(); });
-
   A.ekranlar.sinav = function (p) {
     A.rotaP = p;
     clearInterval(zaman);
-    if (p[0] === 'yazma') return yazmaEkran(GOREV[+p[1]] ? +p[1] : 51);
     var h = location.hash, git = function () {
       var d = p[0] === 't' && TP && den(+p[1]);
       if (!d) return sinavAna();

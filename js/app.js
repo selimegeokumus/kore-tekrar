@@ -134,7 +134,7 @@ var App = (function () {
     if (!Veri.P && ad !== 'ayarlar') ad = 'ilk';
     var tam = ad === 'oturum' || ad === 'ilk';
     sekme.hidden = tam;
-    var s = { bugun: 'bugun', kitap: 'kitap', u: 'kitap', hangul: 'kitap', sinav: 'sinav' }[ad];
+    var s = { bugun: 'bugun', yanlislar: 'bugun', kitap: 'kitap', u: 'kitap', hangul: 'kitap', sinav: 'sinav' }[ad];
     Array.prototype.forEach.call(sekme.querySelectorAll('a'), function (a) { if (a.dataset.s === s) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
     $e.className = '';
     var f = ekranlar[ad] || ekranlar.bugun;

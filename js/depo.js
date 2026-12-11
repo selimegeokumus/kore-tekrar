@@ -7,7 +7,7 @@ var Depo = (function () {
       v: 1, guncel: 0,
       ayar: { sinavTarihi: '', boyut: 1, tr: true, klavye: false, anaEkran: false },
       srs: {}, log: [], yanlis: {}, oturum: null, rapor: [],
-      sinav: { denemeler: [], yazilar: {} }
+      sinav: { denemeler: [] }
     };
   }
   function tamamla(x) {
@@ -76,8 +76,12 @@ var Depo = (function () {
     b.sinav.denemeler.forEach(function (x) {
       var y = dn[x.id]; if (!y) { a.sinav.denemeler.push(x); return; }
       ['d', 'o'].forEach(function (s2) { if (y.puan[s2] == null && x.puan[s2] != null) { y.puan[s2] = x.puan[s2]; y.cevap[s2] = x.cevap[s2]; y.bas[s2] = x.bas[s2]; } });
+      ['d', 'o'].forEach(function (s2) {
+        var G = ((y.gecmis = y.gecmis || {})[s2] = y.gecmis[s2] || []), ts = {};
+        G.forEach(function (g) { ts[g.ts] = 1; }); ((x.gecmis || {})[s2] || []).forEach(function (g) { if (!ts[g.ts]) G.push(g); });
+        G.sort(function (p, q) { return p.ts - q.ts; });
+      });
     });
-    for (k in b.sinav.yazilar) if (!a.sinav.yazilar[k]) a.sinav.yazilar[k] = b.sinav.yazilar[k];
     if ((b.guncel || 0) > (a.guncel || 0)) a.ayar = b.ayar;
     kaydet();
   }

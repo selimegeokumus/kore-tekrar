@@ -50,10 +50,12 @@ export default async function ({ s, S, bekle, dogru }) {
   await s.evaluate(() => {
     const sor = [];
     Veri.Gl.forEach(g => App.gramerSorulari(g).filter(q => q.tip === 'tp').forEach(q => { q.key = 'g:' + g.id; sor.push(q); }));
+    // ayırt etme de seyrek çıkabiliyor: iki tanesini doğrudan sor (şıkları gramerSorusu karıştırır)
+    Veri.Gl.filter(g => App.gramerSorulari(g).some(q => q.tip === 'ay')).slice(0, 2).forEach(g => { const q = App.gramerSorulari(g).find(q => q.tip === 'ay'); const st = App.SETLER.find(x => x.ad === q.s); q.key = 'g:' + g.id; q.sec = App.karistir([g.id].concat(st.uye.filter(u => u.id !== g.id).slice(0, 2).map(u => u.id))); sor.push(q); });
     Depo.D.oturum = { sorular: sor, i: 0, sonuc: [], ts: Date.now(), kapsam: null, kat: 'g', ek: 0, cik: 0 }; location.hash = '#/oturum'; App.rota();
   });
   await bekle(200);
-  for (let i = 0; i < 4; i++) { await cevapla(); await s.click('[data-a=sonraki]'); await bekle(60); }
+  for (let i = 0; i < 6; i++) { await cevapla(); await s.click('[data-a=sonraki]'); await bekle(60); }
   console.log('  tp soru sayısı:', await s.evaluate(() => Veri.Gl.reduce((t, g) => t + g.I.length, 0)));
   console.log('  görülen:', Object.keys(gorulen).sort().join(' '));
   for (const t of ['bo', 'ck', 'tb', 'tp', 'ay', 'km', 'kr', 'ak', 'sr']) {

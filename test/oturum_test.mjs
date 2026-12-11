@@ -54,6 +54,59 @@ export default async function ({ s, S, bekle, dogru }) {
   dogru(/Yanlışlarım · 3/.test(yk) && /3 kelime/.test(yk), 'Yanlışlarım kartı: ' + yk.trim());
   await s.screenshot({ path: ekran('tekrar'), fullPage: true });
 
+  // Yanlışlarım listesi: gör ve çıkar
+  await s.click('a[href="#/yanlislar"]'); await bekle(300);
+  dogru(await s.evaluate(() => document.querySelectorAll('.yanlis-liste li').length === 3), 'Yanlışlarım listesi: 3 satır');
+  await s.screenshot({ path: ekran('yanlislar'), fullPage: true });
+  await s.click('.yanlis-liste [data-a=yanlisCikar]'); await bekle(200);
+  dogru(await s.evaluate(() => Object.keys(Depo.D.yanlis).length === 2 && document.querySelectorAll('.yanlis-liste li').length === 2), '"Çıkar": listeden ve Yanlışlarım\'dan çıktı');
+  await s.goto(S.url + '#/bugun'); await bekle(300);
+  // Kelime şıkları: aynı tür (fiil/fiil değil), ortak anlam sözcüğü yok; 300 soru üretip denetle
+  const sik = await s.evaluate(() => {
+    const soz = en => en.toLowerCase().replace(/\([^)]*\)/g, ' ').replace(/^to /, '').split(/[^a-z']+/).filter(x => x.length > 2 && !/^(the|and|for|someone|something|one's|with)$/.test(x));
+    let kotu = 0, ayniUnite = 0;
+    for (let n = 0; n < 300; n++) {
+      Depo.D.oturum = null; const o = App.olustur(null, 'w'); const q = o.sorular[0], w = Veri.W[q.key];
+      q.sec.forEach(i => { const v = Veri.P.kelimeler[i]; if (v.i === w.i) return; if (/^to /.test(v.en) !== /^to /.test(w.en) || soz(v.en).some(x => soz(w.en).includes(x))) kotu++; if (v.kitap === w.kitap && v.ilk === w.ilk) ayniUnite++; });
+    }
+    return [kotu, ayniUnite];
+  });
+  dogru(sik[0] === 0 && sik[1] > 300, `kelime şıkları: 300 soruda eş anlamlı/farklı tür çeldirici ${sik[0]}, aynı üniteden ${sik[1]}/900`);
+  // Görülmeyenler öne: 1000 kelimeyi "bugün görüldü" yap, kalanlardan gelmeli
+  const gor = await s.evaluate(() => {
+    const W = Veri.P.kelimeler, gun = App.gunNo(); W.slice(0, 1000).forEach(w => { Depo.D.srs[w.key] = { k: 3, n: 1, d: gun + 4, s: Date.now() }; });
+    const o = App.olustur(null, 'w'); return o.sorular.filter(q => Veri.W[q.key].i >= 1000).length;
+  });
+  dogru(gor >= 18, `en uzun süredir görülmeyenler öne: 20 sorunun ${gor}'i hiç görülmeyen 126 kelimeden`);
+  // Üslup farkı kabul: kitapta 가요 iken 갑니다
+  const uf = await s.evaluate(() => {
+    const L = Veri.P.ornekler.filter(l => l.yol && /^어요$/.test(l.yol.yol.map(e => e.e).join('+')) && !l.c.soruda_kullanma);
+    const l = L[0], alt = Motor.liste(Motor.cek(l.sozluk_bicimi, Motor.ENV.find(e => e.e === 'ㅂ니다')))[0];
+    Depo.D.oturum = { sorular: [{ tip: 'bo', l: l.i, key: 'g:' + l.g.id }], i: 0, sonuc: [], ts: Date.now(), kapsam: null, kat: 'g', ek: 0, cik: 0 };
+    return [l.hedef, alt];
+  });
+  await s.goto(S.url + '#/oturum'); await bekle(300);
+  await s.fill('#cevap', uf[1]); await s.click('[data-a=kontrol]'); await bekle(200);
+  dogru(await s.isVisible('.muhur') && /Kabul edildi/.test(await s.textContent('#geri')), `üslup farkı kabul: kitapta ${uf[0]}, yazılan ${uf[1]}`);
+  await s.screenshot({ path: ekran('uslup-kabul'), fullPage: true });
+  await s.evaluate(() => { Depo.D.oturum = null; Depo.kaydet(); });
+  const uf2 = await s.evaluate(() => {
+    const l = Veri.P.ornekler.find(l => l.yol && /^어요$/.test(l.yol.yol.map(e => e.e).join('+')) && !l.c.soruda_kullanma);
+    const alt = Motor.liste(Motor.cek(l.sozluk_bicimi, Motor.ENV.find(e => e.e === '었어요')))[0];
+    Depo.D.oturum = { sorular: [{ tip: 'bo', l: l.i, key: 'g:' + l.g.id }], i: 0, sonuc: [], ts: Date.now(), kapsam: null, kat: 'g', ek: 0, cik: 0 };
+    return alt;
+  });
+  await s.goto(S.url + '#/bugun'); await s.goto(S.url + '#/oturum'); await bekle(300);
+  await s.fill('#cevap', uf2); await s.click('[data-a=kontrol]'); await bekle(200);
+  dogru(!(await s.isVisible('.muhur')), `başka gramer (geçmiş zaman ${uf2}) kabul edilmedi`);
+  await s.evaluate(() => { Depo.D.oturum = null; Object.keys(Depo.D.srs).forEach(k => { if (k.startsWith('w:')) delete Depo.D.srs[k]; }); Depo.D.yanlis = {}; Depo.kaydet(); });
+  await s.goto(S.url + '#/bugun'); await bekle(300);
+  // Kelime yanlışları için 3 yeni yanlış yap (sonraki bölümler bunları bekler)
+  await s.click('[data-a=kat][data-v=w]'); await bekle(300);
+  for (let i = 0; i < 3; i++) { await cevapla(true); await s.click('[data-a=sonraki]'); await bekle(60); }
+  await bitir(false);
+  await s.goto(S.url + '#/bugun'); await bekle(300);
+
   // Gramer: basamak yok, ilk turda bile karışık tipler
   await s.click('[data-a=kat][data-v=g]'); await bekle(300);
   const gt = await s.evaluate(() => [...new Set(Depo.D.oturum.sorular.map(q => q.tip))]);

@@ -59,11 +59,16 @@
   A.gramerSorulari = gramerSorulari;
   function rastgele(a) { return a[Math.floor(Math.random() * a.length)]; }
 
+  // Anlamın sözcükleri ("to go (somewhere)" → go, somewhere): eş anlamlı şıkları elemek için
+  function sozler(en) { return en.toLowerCase().replace(/\([^)]*\)/g, ' ').replace(/^to /, '').split(/[^a-z']+/).filter(function (x) { return x.length > 2 && !/^(the|and|for|someone|something|one's|with)$/.test(x); }); }
+  function fiil(w) { return /^to /i.test(w.en); }
   function kelimeSec(w) {
-    var gor = {}, sec = [w.i];
+    var S = sozler(w.en), gor = {}, sec = [w.i];
     gor[w.en] = gor[w.ko] = 1;
-    A.karistir(V.P.kelimeler.filter(function (v) { return v.kitap === w.kitap; })).forEach(function (v) {
-      if (sec.length < 4 && !gor[v.en] && !gor[v.ko]) { gor[v.en] = gor[v.ko] = 1; sec.push(v.i); }
+    function uygun(v) { return !gor[v.en] && !gor[v.ko] && fiil(v) === fiil(w) && !sozler(v.en).some(function (x) { return S.indexOf(x) >= 0; }); }
+    // çeldiriciler: önce aynı ünite, sonra aynı kitap, sonra her yer
+    [function (v) { return v.kitap === w.kitap && v.ilk === w.ilk; }, function (v) { return v.kitap === w.kitap; }, function () { return true; }].forEach(function (f) {
+      A.karistir(V.P.kelimeler.filter(f)).forEach(function (v) { if (sec.length < 4 && uygun(v)) { gor[v.en] = gor[v.ko] = 1; sec.push(v.i); } });
     });
     return A.karistir(sec);
   }
@@ -98,6 +103,7 @@
     ['d', 'Diyalog', 'Satırları konuşma sırasına diz', 'd'],
     ['k', 'Dikte', 'Cümleyi dinle, yaz (cihaz sesi)', 'k']
   ];
+  function gorulme(o) { var x = D().srs[o.key]; return x ? x.s || 1 : 0; }
   function olustur(kapsam, kat) {
     var d = D(), bugun = A.gunNo(), n = kapsam ? 10 : N, K = KAT.filter(function (x) { return x[0] === kat; })[0] || KAT[0];
     var H = havuz();
@@ -108,7 +114,10 @@
     var secilen = A.karistir(H.filter(function (o) { return uygun(o) && d.srs[o.key] && d.srs[o.key].d <= bugun; })).slice(0, kapsam ? n : Math.ceil(n / 2));
     // Karışıkta türler sırayla gelir: 8 yerde gramer 3, kelime 3, diyalog ve dikte birer
     var tur = {};
-    A.karistir(H.filter(function (o) { return uygun(o) && secilen.indexOf(o) < 0; })).forEach(function (o) { (tur[o.t] = tur[o.t] || []).push(o); });
+    // Her türde: hiç görülmeyenler, sonra en uzun süredir görülmeyenler (eşitlikte rastgele); kuyruğun sonundan alınır
+    A.karistir(H.filter(function (o) { return uygun(o) && secilen.indexOf(o) < 0; }))
+      .sort(function (a, b) { return gorulme(b) - gorulme(a); })
+      .forEach(function (o) { (tur[o.t] = tur[o.t] || []).push(o); });
     var DONGU = K[0] === 'karisik' && !kapsam ? 'gwgwdkgw' : K[3] + 'gwdk';
     for (var k = 0, bos = 0; secilen.length < n && bos < DONGU.length; k++) {
       var t = tur[DONGU[k % DONGU.length]];
@@ -174,6 +183,32 @@
     return [[n.w, 'kelime'], [n.g, 'gramer'], [n.d, 'diyalog'], [n.k, 'dikte'], [n.t, 'sınav sorusu']].filter(function (x) { return x[0]; }).map(function (x) { return x[0] + ' ' + x[1]; }).join(' · ');
   }
 
+  // Yanlışlarım listesi: hepsini gör, bildiğini çıkar
+  function yanlisSatir(k, y) {
+    var q = y.q, b, a = '', w, l, t;
+    if (q.key.indexOf('w:') === 0) { w = V.W[q.key]; if (!w) return ''; b = '<span class="ko">' + esc(w.ko) + '</span>'; a = esc(w.en) + (D().ayar.tr && w.tr ? ' · ' + esc(w.tr) : ''); }
+    else if (q.tip === 'bo' || q.tip === 'ck' || q.tip === 'ay') { l = V.P.ornekler[q.l]; b = '<span class="ko">' + A.cumle(l.c.ko, [l.hedef]) + '</span>'; a = '<span class="ko">' + esc(l.g.yapi) + '</span> · ' + l.c.kitap + ' ' + l.c.unite; }
+    else if (q.tip === 'tb') { t = V.P.cekim[q.t]; b = '<span class="ko">' + esc(t.sol + ' + ' + t.ek + ' → ' + t.sonuc) + '</span>'; a = 'kitabın tablosu · ' + t.kitap + ' s. ' + t.sayfa; }
+    else if (q.tip === 'tp') { b = '<span class="ko">' + esc(V.C[q.c].ko) + '</span>'; a = 'Tip cümlesi'; }
+    else if (q.tip === 'sr') { b = 'Diyalog sıralama'; a = esc(V.D[q.key] ? V.D[q.key].u : ''); }
+    else if (q.tip === 'dk') { b = '<span class="ko">' + esc(V.C[q.c].ko) + '</span>'; a = 'dikte'; }
+    else if (q.tip === 'ts') { var p = q.key.split(':'); b = p[1] + '. TOPIK II · okuma ' + p[3]; a = 'resmî sınav sorusu'; }
+    else return '';
+    return '<li><span><b>' + b + '</b><small>' + a + ' · ' + y.n + ' kez yanlış' + (y.d ? ', 1 kez doğru' : '') + '</small></span><button class="acik" type="button" data-a="yanlisCikar" data-v="' + esc(k) + '">Çıkar</button></li>';
+  }
+  A.ekranlar.yanlislar = function () {
+    dinlemeTemizle();
+    var Y = D().yanlis, K = Object.keys(Y).sort(function (a, b) { return Y[b].s - Y[a].s; });
+    A.ciz('<div class="ekran"><div class="ust"><a class="ikon sol" href="#/bugun" aria-label="Tekrar">' + A.ikon('geri') + '</a><h1>Yanlışlarım</h1><small class="sayi">' + K.length + '</small></div>' +
+      (K.length ? '<button class="buton" type="button" data-a="kat" data-v="yanlis">Çalış</button><p class="not">En yeniler üstte. Bildiğin bir şeyi "Çıkar" ile listeden at; iki kez üst üste doğru yapınca kendiliğinden çıkar.</p><ul class="yanlis-liste">' + K.map(function (k) { return yanlisSatir(k, Y[k]); }).join('') + '</ul>' : '<p class="bos">Yanlışın yok.</p>') + '</div>');
+  };
+  E.yanlisCikar = function (el) {
+    delete D().yanlis[el.dataset.v]; Depo.kaydet();
+    var li = el.parentNode; li.parentNode.removeChild(li);
+    var n = Object.keys(D().yanlis).length, sy = document.querySelector('.ust .sayi'); if (sy) sy.textContent = n;
+    if (!n) A.rota();
+  };
+
   // ——— kayıt ———
   function kaydetCevap(q, ok) {
     var d = D(), bugun = A.gunNo(), o = d.oturum;
@@ -211,7 +246,10 @@
     var T = L.filter(function (l) { return l.c.tr; }), K = T.length ? T : L;
     return { g: g, l: K[Math.floor(gun / V.Gl.length) % K.length] };
   }
+  // Dinleme soruları Yanlışlarım'a girmez (kullanıcı isteği); eski kayıtlar temizlenir
+  function dinlemeTemizle() { var Y = D().yanlis; Object.keys(Y).forEach(function (k) { if (/^ts:\d+:d:/.test(k)) delete Y[k]; }); }
   A.ekranlar.bugun = function () {
+    dinlemeTemizle();
     var d = D(), ay = d.ayar, bugun = A.gunNo(), H = havuz(), s = '<div class="ekran">';
     var kalan = ay.sinavTarihi ? Math.ceil((new Date(ay.sinavTarihi + 'T00:00:00').getTime() - new Date(A.gunStr(bugun) + 'T00:00:00').getTime()) / 864e5) : null;
     s += '<div class="ust"><h1>Tekrar</h1><span>' + (kalan != null && kalan >= 0 ? '<small class="sayi">Sınava ' + kalan + ' gün</small>' : '') + '<a class="ikon" href="#/ayarlar" aria-label="Ayarlar">' + A.ikon('ayar') + '</a></span></div>';
@@ -225,7 +263,7 @@
       s += '<button class="buton" type="button" data-a="devam">Devam et · ' + esc(ka) + ' (' + o.i + '/' + o.sorular.length + ')</button>';
     }
     var yn = Object.keys(d.yanlis).length;
-    s += '<div class="katlar">' + (yn ? '<button class="kat yanlis-kat" type="button" data-a="kat" data-v="yanlis"><span><b>Yanlışlarım · ' + yn + '</b><small>' + yanlisOzet() + '</small></span></button>' :
+    s += '<div class="katlar">' + (yn ? '<div class="yanlis-blok"><button class="kat yanlis-kat" type="button" data-a="kat" data-v="yanlis"><span><b>Yanlışlarım · ' + yn + '</b><small>' + yanlisOzet() + '</small></span></button><a class="acik" href="#/yanlislar">Listeyi gör</a></div>' :
       '<div class="kat yanlis-kat bos-kat"><span><b>Yanlışlarım</b><small>Yanlış yaptığın her soru buraya düşer; iki kez üst üste doğru yapınca çıkar.</small></span></div>') + KAT.map(function (K) {
       var n = katSayi(H, K); if (!n) return '';
       var y = katYuzde(K);
@@ -391,9 +429,20 @@
     s.forEach(function (st) { st.uye.forEach(function (u) { if (u.id !== g.id) l.push(A.gLink(V.G[u.id], '<span class="ko">' + esc(V.G[u.id].yapi) + '</span>')); }); });
     return l.length ? '<p class="ikiz">Karıştırılan: ' + l.slice(0, 3).join(' · ') + '</p>' : '';
   }
+  function imza(r) {
+    var e = r.yol.map(function (x) { return x.e; }).join('+');
+    return e.replace(/었다\+ㅂ니다$/, '었어요').replace(/(^|\+)ㅂ니다$/, '$1어요');
+  }
+  // Kitaptaki biçimle aynı ekler, yalnızca üslubu farklı mı? (ör. 가요 ↔ 갑니다, 먹었어요 ↔ 먹었습니다)
+  function uslupFarki(x, v) {
+    if (x.tip !== 'bo' && x.tip !== 'ck') return false;
+    var l = V.P.ornekler[x.l]; if (!l.sozluk_bicimi || !l.yol || !V.motorTamam) return false;
+    var r = Motor.bul(l.sozluk_bicimi, A.nfc(v).trim());
+    return !!r && imza(r) === imza(l.yol);
+  }
   function degerlendir(v) {
-    var x = q(), ok, dogru = dogruCevap(x), geri = '', g = x.key.indexOf('g:') === 0 ? V.G[x.key.slice(2)] : null, ac = '';
-    if (YAZILI[x.tip]) ok = v !== '' && dogru.some(function (d) { return A.esit(v, d); });
+    var x = q(), ok, dogru = dogruCevap(x), geri = '', g = x.key.indexOf('g:') === 0 ? V.G[x.key.slice(2)] : null, ac = '', uf = false;
+    if (YAZILI[x.tip]) { ok = v !== '' && dogru.some(function (d) { return A.esit(v, d); }); if (!ok && v && uslupFarki(x, v)) ok = uf = true; }
     else if (x.tip === 'ay') ok = x.sec[durum.secim] === x.key.slice(2);
     else if (x.tip === 'km' || x.tip === 'kr') ok = V.P.kelimeler[x.sec[durum.secim]].en === V.W[x.key].en;
     else if (x.tip === 'ts') ok = durum.secim + 1 === A.topikSoru(x.key).dogru;
@@ -406,6 +455,7 @@
       var not = g ? kural(g) : '';
       if (x.tip === 'tp') { var t = V.P.ipuclari[x.ti]; not = '<p>' + esc(t.aciklama_tr) + '</p><p class="kaynak" style="margin:0">Kitabın ipucu · ' + t.kitap + ' s. ' + t.sayfa + '</p>'; }
       if (x.tip === 'ay') { var sg = V.G[x.key.slice(2)]; not = kural(sg); }
+      if (uf) not = '<p><b>Kabul edildi:</b> ekler doğru, yalnızca üslup farklı. Kitapta: <span class="ko">' + esc(dogru[0]) + '</span></p>' + not;
       geri = (YAZILI[x.tip] ? '<div class="cevap-d">' + A.wg(A.nfc(v).trim()) + '<div class="muhur" role="img" aria-label="Doğru">참<br>잘했어요</div></div>' : '<div class="cevap-d"><div class="muhur" role="img" aria-label="Doğru" style="top:-10px">참<br>잘했어요</div></div>') + (not ? '<div class="dogru-not">' + not + '</div>' : '') + ac;
     } else {
       var y = '';

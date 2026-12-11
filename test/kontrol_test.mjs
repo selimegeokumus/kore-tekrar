@@ -6,7 +6,7 @@ const PAKET = new URL('../kitap_paketi.json', import.meta.url).pathname;
 const bekle = ms => new Promise(r => setTimeout(r, ms));
 let hata = 0;
 function dogru(k, ad) { console.log((k ? '✓ ' : '✗ ') + ad); if (!k) hata++; }
-const ROTALAR = ['#/bugun', '#/kitap', '#/u/VK1/2-1/gramer/0', '#/u/VK1/2-1/diyalog', '#/u/VK1/2-1/kelimeler', '#/u/VK1/2-1/dinleme', '#/u/VK1/1-3/okunus', '#/u/VK2/3-3/gramer/2', '#/sinav', '#/sinav/yazma/53', '#/sinav/mp3', '#/ayarlar'];
+const ROTALAR = ['#/bugun', '#/kitap', '#/u/VK1/2-1/gramer/0', '#/u/VK1/2-1/diyalog', '#/u/VK1/2-1/kelimeler', '#/u/VK1/2-1/dinleme', '#/u/VK1/1-3/okunus', '#/u/VK2/3-3/gramer/2', '#/sinav', '#/ayarlar'];
 const S = await sunucu(); const t = await webkit.launch();
 for (const sema of ['light', 'dark']) {
   const b = await t.newContext({ viewport: { width: 375, height: 667 }, colorScheme: sema });

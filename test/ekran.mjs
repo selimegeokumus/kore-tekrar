@@ -39,8 +39,6 @@ export const SENARYO = {
   hangul_okunus: async s => { await paketYukle(s); await git(s, '#/u/VK1/1-3/okunus'); },
   oturum: async s => { await paketYukle(s); await git(s, '#/bugun'); await s.click('[data-a=kat][data-v=karisik]'); await bekle(400); },
   sinav: async s => { await paketYukle(s); await git(s, '#/sinav'); },
-  yazma: async s => { await paketYukle(s); await git(s, '#/sinav/yazma/53'); },
-  mp3: async s => { await paketYukle(s); await git(s, '#/sinav/mp3'); },
 };
 
 let S;
