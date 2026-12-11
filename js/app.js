@@ -23,7 +23,7 @@ var App = (function () {
   var BOLUM = { '문법': 'gramer sayfası', '대화': 'diyalog', 'Tip': 'Tip kutusu', 'ünite başlığı': 'ünite başlığı' };
   function bolumAd(b) {
     if (BOLUM[b]) return BOLUM[b];
-    if (/^듣기\/쓰기/.test(b)) return 'dinleme metni';
+    if (/^듣기\/쓰기/.test(b)) return 'dinleme metni (' + b + ')';
     if (/^듣기/.test(b)) return 'dinleme metni (' + b + ')';
     if (/^쓰기 정답/.test(b)) return 'yazma cevabı (' + b + ')';
     if (/보기$/.test(b)) return 'alıştırma örneği (' + b + ')';

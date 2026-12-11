@@ -186,6 +186,7 @@
     if (k.indexOf('k:') === 0) { var c = V.C[k.slice(2)]; return c.kitap + ' ' + c.unite; }
     if (k.indexOf('h:') === 0) return 'VK1 ' + V.P.hangul.kelimeler[+k.slice(2)].unite;
     if (k.indexOf('o:') === 0) return 'VK1 ' + V.P.hangul.okunus[+k.slice(2)].unite;
+    if (k.indexOf('m:') === 0) return k.slice(2).split('|')[0];
     return q.u || '';
   }
 
@@ -363,6 +364,7 @@
     Depo.kaydet(); document.getElementById('aslinda').remove(); A.bildir('Bilemedim olarak kaydedildi');
   };
   E.sonraki = sonraki;
+  A.oturumSonuc = function (ok, geri) { sonuc(ok, geri); };
   A.oturumSoru = q; A.dogruCevap = dogruCevap;
 
   // Hece hece karşılaştırma: yazılanın kitaptaki biçimde olmayan heceleri işaretlenir (LCS)

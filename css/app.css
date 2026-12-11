@@ -265,3 +265,13 @@ nav.sekme a:active{background:var(--vk1z)}
 .radyo{display:flex;align-items:center;gap:.75rem;min-height:48px;border-bottom:1px solid var(--cizgi)}
 .radyo input{width:22px;height:22px;accent-color:var(--murekkep)}
 .bildirim{position:fixed;left:50%;bottom:calc(5rem + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--murekkep);color:var(--kagit);padding:.625rem 1rem;border-radius:10px;font-size:.9375rem;z-index:120;animation:sol .12s ease-out both;max-width:90%}
+.kagit div>span{text-align:right;padding-right:6px}
+.kagit button.anah i{border:2px dashed var(--murekkep)}
+.kagit button:disabled{opacity:1;cursor:default}
+audio{display:block;width:100%;margin:.25rem 0 .5rem}
+.ust>a.sol+h1{margin-right:auto}
+.baglac{list-style:none;padding:0;margin:.25rem 0}
+.baglac li{display:flex;flex-wrap:wrap;align-items:baseline;gap:.375rem;min-height:40px;border-bottom:1px solid var(--cizgi);padding:.375rem 0;font-size:.9375rem}
+.baglac li .ko{font-weight:700;font-size:1.0625rem}
+.baglac li .kaynak{margin:0}
+.baglac li.var b{color:var(--vk2)}
