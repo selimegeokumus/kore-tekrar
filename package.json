@@ -1,0 +1,17 @@
+{
+  "name": "kore-tekrar",
+  "private": true,
+  "description": "Vitamin Korean 1–2 tekrar uygulaması (saf HTML/CSS/JS)",
+  "scripts": {
+    "paket": "node araclar/paket_uret.mjs",
+    "test:motor": "node test/motor_test.mjs",
+    "test:kapsam": "node test/kapsam_test.mjs",
+    "ekran": "node test/ekran.mjs",
+    "sunucu": "python3 -m http.server 8765"
+  },
+  "devDependencies": {
+    "acorn": "^8.19.2",
+    "playwright": "^1.66.0",
+    "pretendard": "^1.3.9"
+  }
+}

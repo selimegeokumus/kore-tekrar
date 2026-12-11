@@ -1,0 +1,8 @@
+# Kitap verisi ve sesler herkese açık depoya konmaz (bkz. bilgi paketi bölüm 9)
+data/
+ses/
+*.mp3
+kitap_paketi.json
+node_modules/
+test/ekran/
+.DS_Store

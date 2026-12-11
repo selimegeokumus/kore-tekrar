@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Kore tekrar tasarımı</title>
+<link href="https://fonts.googleapis.com/css2?family=Hahmlet:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" rel="stylesheet">
+<style>
+/* Tasarım jetonları: uygulamada aynen kullanılacak (yalnızca hex; Safari 15) */
+:root{
+  --kagit:#ffffff; --yuzey:#ffffff; --murekkep:#232953; --soluk:#5b6180; --cizgi:#dfe0ef; --kutu:#8281a9;
+  --vk1:#8062b0; --vk2:#4b853e; --vk1z:#f1eaff; --vk2z:#e3f5df; --kopru:#f4cd4b;
+  --muhur:#c93029; --dikkat:#c8741d; --dikkatz:#ffeed6;
+  --ui:"Pretendard","Apple SD Gothic Neo",-apple-system,system-ui,sans-serif;
+  --han:"Hahmlet","AppleMyungjo","Apple SD Gothic Neo",serif;
+}
+@media (prefers-color-scheme:dark){:root{
+  --kagit:#141728; --yuzey:#1c2035; --murekkep:#e8ebf6; --soluk:#a9b0cb; --cizgi:#2f3147; --kutu:#6e6d94;
+  --vk1:#b59be6; --vk2:#81bd74; --vk1z:#322843; --vk2z:#20341b; --muhur:#f66e60; --dikkat:#f2a359; --dikkatz:#402811;
+}}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--kagit);color:var(--murekkep);font:16px/1.55 var(--ui);-webkit-text-size-adjust:100%;word-break:keep-all;overflow-wrap:anywhere}
+.ko{font-size:18px;line-height:1.7}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* Yalnızca bu örnek sayfa: ekranları yan yana gösterir */
+.vitrin{display:flex;flex-wrap:wrap;gap:28px;justify-content:center;padding:28px 16px 48px}
+.vitrin>p{flex-basis:100%;margin:0;text-align:center;color:var(--soluk);font-size:14px}
+.tel{width:360px;max-width:100%;min-height:740px;border:1px solid var(--cizgi);border-radius:28px;overflow:hidden;display:flex;flex-direction:column;background:var(--kagit)}
+.ekran{flex:1;padding:20px}
+
+/* Ortak */
+h1{font-size:26px;line-height:1.1;margin:0;font-weight:700}
+.ust{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}
+.ust small{color:var(--soluk);font-size:14px}
+.ust>span{display:flex;align-items:center;gap:4px}
+.ikon{width:44px;height:44px;display:grid;place-items:center;margin:-10px -12px -10px 0;color:var(--soluk)}
+.kaynak{font-size:13px;color:var(--soluk);margin:6px 0 0}
+.etiket{display:inline-block;font-size:13px;font-weight:700;padding:1px 8px;border-radius:4px;border-left:4px solid}
+.etiket.vk1{background:var(--vk1z);border-color:var(--vk1)} .etiket.vk2{background:var(--vk2z);border-color:var(--vk2)}
+.hedef{font-weight:700;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px}
+.acik{border:0;background:none;color:var(--soluk);font:600 14px var(--ui);padding:10px 0;min-height:44px;text-decoration:underline;text-underline-offset:3px}
+.buton{display:block;width:100%;min-height:52px;border:0;border-radius:12px;background:var(--murekkep);color:var(--kagit);font:700 17px var(--ui);transition:opacity .1s}
+.buton:active{opacity:.85}
+.buton.ikinci{background:none;color:var(--murekkep);border:2px solid var(--murekkep)}
+:focus-visible{outline:3px solid var(--vk1);outline-offset:2px}
+
+/* 원고지: her hece bir kare */
+.wg{display:flex;flex-wrap:wrap;border-top:1.5px solid var(--kutu);border-left:1.5px solid var(--kutu);width:max-content;max-width:100%}
+.wg span{width:46px;height:54px;display:grid;place-items:center;border-right:1.5px solid var(--kutu);border-bottom:1.5px solid var(--kutu);font:700 28px/1 var(--han)}
+.wg span.n{width:24px;color:var(--soluk);font-weight:500}
+
+/* Alt sekmeler */
+nav{display:flex;border-top:1.5px solid var(--cizgi);padding-bottom:env(safe-area-inset-bottom)}
+nav a{flex:1;min-height:56px;display:grid;place-items:center;font-size:14px;color:var(--soluk);text-decoration:none;font-weight:600;transition:background-color .1s}
+nav a[aria-current]{color:var(--murekkep);box-shadow:inset 0 3px 0 var(--murekkep)}
+nav a:active{background:var(--vk1z)}
+</style>
+</head>
+<body>
+<div class="vitrin">
+<p>Tasarım örneği. Korece cümleler kitaptan (kaynak satırlarında sayfası var). Gün sayısı, şerit ve yüzdeler örnek veridir.</p>
+
+<!-- 1. BUGÜN -->
+<style>
+.gun{padding-bottom:18px;border-bottom:1.5px solid var(--cizgi)}
+.gun .anlam{font-size:20px;font-weight:700;margin:14px 0 4px}
+.gun .ko{margin:0}
+.serit{display:flex;gap:6px;margin:20px 0 6px}
+.serit i{flex:1;aspect-ratio:1;border-radius:6px;border:1.5px solid var(--kutu)}
+.serit i.d{background:var(--murekkep);border-color:var(--murekkep)}
+.serit i.b{border-width:2.5px;border-color:var(--murekkep)}
+.gunler{display:flex;gap:6px;font-size:13px;color:var(--soluk)} .gunler span{flex:1;text-align:center}
+.basla{margin-top:22px}
+.basla small{display:block;text-align:center;color:var(--soluk);font-size:14px;margin-top:8px}
+.hakim{margin-top:22px;display:grid;grid-template-columns:auto 1fr auto;gap:8px 12px;align-items:center;font-size:15px}
+.cubuk{height:8px;background:var(--cizgi);border-radius:4px;overflow:hidden}.cubuk i{display:block;height:100%}
+</style>
+<section class="tel" aria-label="Bugün ekranı">
+  <div class="ekran">
+    <div class="ust"><h1>Bugün</h1><span><small>Sınava 121 gün</small><a class="ikon" href="#" aria-label="Ayarlar"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></a></span></div>
+    <div class="gun">
+      <div class="wg" aria-label="-(으)면서"><span class="n">-</span><span class="n">(</span><span>으</span><span class="n">)</span><span>면</span><span>서</span></div>
+      <p class="anlam">…rken</p>
+      <p class="ko">저는 컴퓨터를 <span class="hedef">하면서</span> 음악을 듣고 있어요.</p>
+      <p class="kaynak"><span class="etiket vk2">VK2 5-2</span>&nbsp; dinleme metni, s. 267</p>
+      <button class="acik" type="button">Çeviriyi göster</button>
+    </div>
+    <div class="serit" aria-label="Bu hafta 4 gün çalışıldı"><i class="d"></i><i class="d"></i><i></i><i class="d"></i><i class="d"></i><i class="b"></i><i></i></div>
+    <div class="gunler"><span>Pt</span><span>Sa</span><span>Ça</span><span>Pe</span><span>Cu</span><span>Ct</span><span>Pz</span></div>
+    <div class="basla"><button class="buton" type="button">Başla</button><small>20 soru, yaklaşık 15 dakika</small></div>
+    <div class="hakim">
+      <span class="etiket vk1">VK1</span><div class="cubuk"><i style="width:81%;background:var(--vk1)"></i></div><b>81%</b>
+      <span class="etiket vk2">VK2</span><div class="cubuk"><i style="width:46%;background:var(--vk2)"></i></div><b>46%</b>
+    </div>
+  </div>
+  <nav><a href="#" aria-current="page">Bugün</a><a href="#">Kitap</a><a href="#">Sınav</a></nav>
+</section>
+
+<!-- 2. GRAMER KARTI: hece ayrışma animasyonu -->
+<style>
+.yapi{font:700 30px/1.1 var(--han);margin:6px 0 2px}
+.kural{margin:10px 0 0}
+.sahne{margin:18px 0 6px;border:1.5px solid var(--cizgi);border-radius:14px;padding:16px 12px 12px;position:relative}
+.adim{display:flex;align-items:center;justify-content:center;gap:10px;height:76px}
+.katman{position:absolute;left:0;right:0;top:16px;opacity:0;animation:gecici 1.2s ease-out both}
+.k1{animation-delay:0s}.k2{animation-delay:1.2s}.k3{animation-delay:2.4s}
+.k4{animation:kalici .4s ease-out 3.6s both}
+@keyframes gecici{0%{opacity:0;transform:translateY(6px)}15%,80%{opacity:1;transform:none}100%{opacity:0;transform:translateY(-6px)}}
+@keyframes kalici{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.j{width:46px;height:54px;display:grid;place-items:center;border:1.5px solid var(--kutu);font:700 28px/1 var(--han);border-radius:4px}
+.j.deg{border-color:var(--vk1);background:var(--vk1z);border-width:2.5px}
+.ok{color:var(--soluk);font-size:20px}
+.aciklama-adim{height:22px;margin-top:84px;text-align:center;font-size:14px;color:var(--soluk);position:relative}
+.aciklama-adim span{position:absolute;left:0;right:0;opacity:0;animation:gecici 1.2s ease-out both}
+.aciklama-adim span:last-child{animation:kalici .4s ease-out 3.6s both}
+.tekrar{display:flex;justify-content:space-between;align-items:center}
+.ornek{border-bottom:1px solid var(--cizgi);padding:10px 0}
+.ornek p{margin:0}
+.istisna{font-size:15px;margin:12px 0 0}
+@media (prefers-reduced-motion:reduce){.katman,.aciklama-adim span{opacity:0}.k4,.aciklama-adim span:last-child{opacity:1}.tekrar .acik{display:none}}
+</style>
+<section class="tel" aria-label="Gramer kartı">
+  <div class="ekran">
+    <div class="ust"><span class="etiket vk1">VK1 5-2</span><small>Gramer 3 / 3</small></div>
+    <p class="yapi">ㄷ 불규칙</p>
+    <p class="kural">Kökün son harfi ㄷ ise ve ardından ünlü gelirse ㄷ, ㄹ olur.</p>
+    <p class="kaynak">VK1 한국어 문법 설명, s. 271</p>
+    <div class="sahne" role="img" aria-label="듣다 artı -(으)면서: 듣 hecesi ㄷ, ㅡ, ㄷ harflerine ayrılır, son ㄷ ㄹ olur, 들 hecesi oluşur, 으면서 eklenir: 들으면서">
+      <div class="katman k1"><div class="adim"><span class="j">듣</span><span class="ok">+</span><span class="j" style="font-size:20px;width:auto;padding:0 10px">(으)면서</span></div></div>
+      <div class="katman k2"><div class="adim"><span class="j">ㄷ</span><span class="j">ㅡ</span><span class="j deg">ㄷ</span></div></div>
+      <div class="katman k3"><div class="adim"><span class="j">ㄷ</span><span class="j">ㅡ</span><span class="j deg">ㄹ</span></div></div>
+      <div class="katman k4"><div class="adim"><div class="wg"><span>들</span><span>으</span><span>면</span><span>서</span></div></div></div>
+      <div class="aciklama-adim"><span style="animation-delay:0s">듣다 kökü + ünlüyle başlayan ek</span><span style="animation-delay:1.2s">Hece harflerine ayrılır</span><span style="animation-delay:2.4s">Son ㄷ, ㄹ olur</span><span>들 + 으면서 = 들으면서</span></div>
+    </div>
+    <div class="tekrar"><small class="kaynak" style="margin:0">Örnekler kitaptan</small><button class="acik" type="button">Animasyonu tekrar oynat</button></div>
+    <div class="ornek"><p class="ko">음악을 <span class="hedef">들으면서</span> 운동을 하고 있어요</p><p class="kaynak">VK2 5-2 ünite başlığı, s. 220</p></div>
+    <div class="ornek"><p class="ko">주말에는 같이 공원을 <span class="hedef">걸어요</span>.</p><p class="kaynak">VK1 5-2 dinleme metni, s. 267 · 걷다</p></div>
+    <p class="istisna"><b>Düzenli olanlar:</b> 닫다, 받다, 믿다 (kitaptaki istisnalar)</p>
+  </div>
+  <nav><a href="#">Bugün</a><a href="#" aria-current="page">Kitap</a><a href="#">Sınav</a></nav>
+</section>
+
+<!-- 3. ALIŞTIRMA: yanlış cevap -->
+<style>
+.ilerleme{height:4px;background:var(--cizgi);border-radius:2px;margin-bottom:18px}
+.ilerleme i{display:block;height:100%;width:35%;background:var(--murekkep);border-radius:2px}
+.soru{font-size:15px;color:var(--soluk);margin:0 0 8px}
+.bosluk{display:inline-block;min-width:64px;border-bottom:2px solid var(--kutu);text-align:center}
+.cevap-al{margin:18px 0 6px}
+.cevap-al small{display:block;font-size:14px;color:var(--soluk);margin-bottom:6px}
+.wg .yanlis{text-decoration:underline;text-decoration-color:var(--dikkat);text-decoration-thickness:3px;text-underline-offset:6px}
+.dogrusu .wg{animation:alt .3s ease-out both .1s}
+@keyframes alt{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
+.geri{background:var(--dikkatz);border-radius:12px;padding:12px 14px;margin:16px 0 20px}
+.geri p{margin:0 0 4px}
+.ikiz{font-size:15px;margin-top:6px}
+.ikiz a{color:var(--murekkep);font-weight:700}
+</style>
+<section class="tel" aria-label="Alıştırma, yanlış cevap">
+  <div class="ekran">
+    <div class="ilerleme" role="progressbar" aria-valuenow="7" aria-valuemin="0" aria-valuemax="20"><i></i></div>
+    <p class="soru">Boşluğu doldur (듣다)</p>
+    <p class="ko" style="margin:0">보통 한국어 수업을 <span class="bosluk">&nbsp;</span> 후에 체육관에서 배드민턴을 쳐요.</p>
+    <p class="kaynak">VK1 5-2 dinleme metni, s. 267</p>
+    <div class="cevap-al"><small>Senin cevabın</small><div class="wg"><span class="yanlis">듣</span><span>은</span></div></div>
+    <div class="cevap-al dogrusu"><small>Doğrusu</small><div class="wg"><span>들</span><span>은</span></div></div>
+    <div class="geri">
+      <p><b>ㄷ düzensiz:</b> 은 ünlüyle başlıyor, bu yüzden 듣 → 들.</p>
+      <p class="kaynak" style="margin:0">VK1 한국어 문법 설명, s. 271</p>
+      <p class="ikiz">Bu soru yarın tekrar gelecek. <a href="#">ㄷ 불규칙 kartını aç</a></p>
+    </div>
+    <button class="buton" type="button">Sonraki</button>
+  </div>
+  <nav><a href="#">Bugün</a><a href="#" aria-current="page">Kitap</a><a href="#">Sınav</a></nav>
+</section>
+
+<!-- 4. ALIŞTIRMA: doğru cevap, mühür -->
+<style>
+.cevap-d{position:relative;margin:18px 0 22px}
+.muhur{position:absolute;right:0;top:-30px;width:96px;height:96px;border:3px solid var(--muhur);border-radius:50%;color:var(--muhur);display:grid;place-items:center;text-align:center;font:700 17px/1.15 var(--han);transform:rotate(-14deg);animation:bas .45s cubic-bezier(.2,1.6,.4,1) both}
+@keyframes bas{from{transform:rotate(-14deg) scale(1.8);opacity:0}to{transform:rotate(-14deg) scale(1);opacity:1}}
+.dogru-not{border-left:4px solid var(--vk2);padding:2px 0 2px 12px;margin:28px 0 20px}
+.dogru-not p{margin:0 0 4px}
+</style>
+<section class="tel" aria-label="Alıştırma, doğru cevap">
+  <div class="ekran">
+    <div class="ilerleme" role="progressbar" aria-valuenow="8" aria-valuemin="0" aria-valuemax="20"><i style="width:40%"></i></div>
+    <p class="soru">Boşluğu doldur (만나다 + -(으)ㄹ래요?)</p>
+    <p class="ko" style="margin:0">어디에서 <span class="bosluk">&nbsp;</span>?</p>
+    <p class="kaynak">VK2 5-2 dinleme metni, s. 267 · 유키</p>
+    <div class="cevap-d">
+      <div class="wg"><span>만</span><span>날</span><span>래</span><span>요</span></div>
+      <div class="muhur" role="img" aria-label="Doğru">참<br>잘했어요</div>
+    </div>
+    <div class="dogru-not">
+      <p>-(으)ㄹ래요?: karşıdakinin fikrini sorma, hafifçe önerme.</p>
+      <p class="kaynak" style="margin:0">VK2 한국어 문법 설명, s. 273</p>
+    </div>
+    <button class="buton" type="button">Sonraki</button>
+    <button class="acik" type="button" style="display:block;margin:8px auto 0">Diyaloğu dinle</button>
+  </div>
+  <nav><a href="#">Bugün</a><a href="#" aria-current="page">Kitap</a><a href="#">Sınav</a></nav>
+</section>
+
+<p style="margin-top:12px">Eksik ekranlar: ilk açılış, Kitap, ünite, Hangul, Sınav, Ayarlar ve iPad iki sütun.</p>
+
+<!-- 5. İLK AÇILIŞ: kitap paketi -->
+<style>
+.adimlar{list-style:none;padding:0;margin:18px 0 22px;counter-reset:a}
+.adimlar li{counter-increment:a;display:grid;grid-template-columns:32px 1fr;gap:10px;padding:12px 0;border-bottom:1.5px solid var(--cizgi)}
+.adimlar li::before{content:counter(a);width:28px;height:28px;border-radius:50%;border:2px solid var(--murekkep);display:grid;place-items:center;font-weight:700;font-size:14px}
+.adimlar li.tamam::before{content:"✓";background:var(--murekkep);color:var(--kagit)}
+.adimlar small{display:block;color:var(--soluk);font-size:14px}
+.not{font-size:14px;color:var(--soluk);margin:14px 0 0}
+</style>
+<section class="tel" aria-label="İlk açılış ekranı">
+  <div class="ekran">
+    <div class="wg" aria-label="한국어" style="margin:20px 0 18px"><span>한</span><span>국</span><span>어</span></div>
+    <h1>Kitap paketi gerekli</h1>
+    <p style="margin:10px 0 0">Bu uygulama Vitamin Korean 1–2'nin cümleleriyle çalışır. Kitap metinleri telif nedeniyle sitede yok; sana gönderilen paketi bir kez yükle.</p>
+    <ol class="adimlar">
+      <li class="tamam"><span>Uygulamayı ana ekrana ekle<small>Paylaş → Ana Ekrana Ekle. İlerlemen böyle silinmez.</small></span></li>
+      <li><span>kitap_paketi.json dosyasını yükle<small>AirDrop veya Dosyalar'dan seç.</small></span></li>
+      <li><span>Korece klavyeyi ekle<small>Ayarlar → Genel → Klavye → Klavyeler → Korece</small></span></li>
+    </ol>
+    <button class="buton" type="button">Paketi seç</button>
+    <p class="not">Paket yalnızca bu cihazda kalır. İnternet bağlantısı gerekmez.</p>
+  </div>
+</section>
+
+<!-- 6. KİTAP: ünite listesi -->
+<style>
+.secim{display:flex;border:1.5px solid var(--murekkep);border-radius:10px;overflow:hidden;margin-bottom:14px}
+.secim button{flex:1;min-height:44px;border:0;background:none;color:var(--murekkep);font:700 15px var(--ui)}
+.secim button[aria-pressed=true]{background:var(--murekkep);color:var(--kagit)}
+.bolum{font-size:13px;color:var(--soluk);font-weight:700;margin:16px 0 4px}
+.unite{display:grid;grid-template-columns:44px 1fr auto;gap:4px 12px;align-items:center;padding:11px 0;border-bottom:1.5px solid var(--cizgi);text-decoration:none;color:inherit;min-height:56px}
+.unite .no{font:700 15px var(--ui);color:var(--vk1);font-variant-numeric:tabular-nums}
+.unite .bas{font:600 17px/1.35 var(--ui)} .unite small{grid-column:2;color:var(--soluk);font-size:13px}
+.unite b{font-size:14px;font-variant-numeric:tabular-nums} .unite b.zayif{color:var(--muhur)}
+</style>
+<section class="tel" aria-label="Kitap ekranı">
+  <div class="ekran">
+    <div class="ust"><h1>Kitap</h1></div>
+    <div class="secim" role="group" aria-label="Kitap seç"><button type="button" aria-pressed="true">VK1 · A1</button><button type="button" aria-pressed="false">VK2 · A2</button></div>
+    <p class="bolum">1. Bölüm · Hangul</p>
+    <a class="unite" href="#"><span class="no">1-1</span><span class="bas ko" style="font-size:17px">한글을 배워요 ①</span><b>100%</b><small>Tek ünlüler, tek ünsüzler</small></a>
+    <a class="unite" href="#"><span class="no">1-3</span><span class="bas ko" style="font-size:17px">한글을 배워요 ③</span><b>92%</b><small>받침, 겹받침, 연음</small></a>
+    <p class="bolum">2. Bölüm</p>
+    <a class="unite" href="#"><span class="no">2-1</span><span class="bas ko" style="font-size:17px">만나서 반갑습니다</span><b>88%</b><small>-ㅂ니다/습니다 · 이/가 · 입니다</small></a>
+    <a class="unite" href="#"><span class="no">2-2</span><span class="bas ko" style="font-size:17px">저는 제인입니다</span><b>75%</b><small>어느 · 은/는 · 이/가 아닙니다</small></a>
+    <p class="bolum">5. Bölüm</p>
+    <a class="unite" href="#"><span class="no">5-2</span><span class="bas ko" style="font-size:17px">영화를 보려고 해요</span><b class="zayif">54%</b><small>-(으)려고 해요 · -지만 · ㄷ 불규칙</small></a>
+    <a class="unite" href="#"><span class="no">5-3</span><span class="bas ko" style="font-size:17px">여행을 가고 싶어요</span><b>—</b><small>Henüz çalışılmadı</small></a>
+  </div>
+  <nav><a href="#">Bugün</a><a href="#" aria-current="page">Kitap</a><a href="#">Sınav</a></nav>
+</section>
+
+<!-- 7. ÜNİTE SAYFASI -->
+<style>
+.sekmeler{display:flex;gap:18px;border-bottom:1.5px solid var(--cizgi);margin:14px 0 14px;overflow-x:auto}
+.sekmeler a{display:flex;align-items:center;padding:0;color:var(--soluk);text-decoration:none;font-weight:600;font-size:15px;white-space:nowrap;min-height:44px}
+.sekmeler a[aria-current]{color:var(--murekkep);box-shadow:inset 0 -3px 0 var(--murekkep)}
+.tablo{width:100%;border-collapse:collapse;margin:8px 0 4px;font-size:17px}
+.tablo td{padding:7px 0;border-bottom:1px solid var(--cizgi)} .tablo td:last-child{text-align:right;font-weight:700}
+.tablo .ok{color:var(--soluk);text-align:center;width:28px}
+.diyalog p{display:grid;grid-template-columns:40px 1fr;gap:8px;margin:0;padding:6px 0}
+.diyalog .kim{font-size:14px;color:var(--vk1);font-weight:700;padding-top:3px}
+.tip{border:1.5px solid var(--cizgi);border-radius:12px;padding:12px 14px;margin-top:16px}
+.tip h3{font-size:15px;margin:0 0 6px}
+.tip p{margin:4px 0}
+.tip .x{text-decoration:line-through;text-decoration-thickness:1.5px;color:var(--soluk)}
+.isaret{display:inline-block;width:26px;font-weight:700}
+</style>
+<section class="tel" aria-label="Ünite ekranı">
+  <div class="ekran">
+    <div class="ust"><a href="#" class="acik" style="text-decoration:none">← VK1</a><span class="etiket vk1">VK1 2-1</span></div>
+    <h1 class="ko" style="font:700 26px/1.25 var(--han)">만나서 반갑습니다</h1>
+    <div class="sekmeler" aria-label="Ünite bölümleri"><a href="#" aria-current="page">Gramer</a><a href="#">Diyalog</a><a href="#">Kelimeler 28</a><a href="#">Dinleme</a></div>
+    <p class="yapi" style="font-size:24px">-ㅂ니다/습니다</p>
+    <p style="margin:4px 0 0">Resmî, kibar cümle sonu. Ünlüden sonra <span style="white-space:nowrap">-ㅂ니다</span>, ünsüzden sonra <span style="white-space:nowrap">-습니다</span>.</p>
+    <table class="tablo ko" aria-label="Kitabın çekim tablosu"><tr><td>가다 + ㅂ니다</td><td class="ok">→</td><td>갑니다</td></tr><tr><td>먹다 + 습니다</td><td class="ok">→</td><td>먹습니다</td></tr></table>
+    <p class="kaynak">Kitabın tablosu · VK1 s. 66</p>
+    <div class="diyalog ko" style="margin-top:14px">
+      <p><span class="kim">민호</span><span>안녕하세요. 김민호<span class="hedef">입니다</span>.</span></p>
+      <p><span class="kim">제인</span><span>안녕하세요. 제인<span class="hedef">입니다</span>.</span></p>
+      <p><span class="kim">민호</span><span>만나서 <span class="hedef">반갑습니다</span>.</span></p>
+    </div>
+    <p class="kaynak">대화 · VK1 s. 72 &nbsp;<button class="acik" type="button" style="padding:0;min-height:0">İngilizcesini göster</button></p>
+    <div class="tip">
+      <h3>Kitabın ipucu: 만 ↔ 밖에 <span class="etiket vk2" style="margin-left:6px">VK2 4-3</span></h3>
+      <p>밖에 yalnızca olumsuzla kullanılır.</p>
+      <p class="ko"><span class="isaret">○</span>저는 오렌지 주스밖에 안 마셔요.</p>
+      <p class="ko"><span class="isaret" aria-label="Kitabın yanlış örneği">×</span><span class="x">저는 오렌지 주스밖에 마셔요.</span></p>
+      <p class="kaynak">Kitabın yanlış örneği (×) · VK2 s. 189</p>
+    </div>
+  </div>
+</section>
+
+<!-- 8. HANGUL: okunuş -->
+<style>
+.okunus{display:grid;grid-template-columns:1fr auto;gap:2px 16px;align-items:baseline;margin:14px 0}
+.okunus .y{font:700 26px/1.4 var(--han)} .okunus .o{font:500 20px/1.4 var(--ui);color:var(--soluk)}
+.secenek{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0}
+.secenek button{min-height:56px;border:1.5px solid var(--kutu);border-radius:12px;background:var(--yuzey);color:var(--murekkep);font:600 20px var(--ui)}
+.secenek button[aria-pressed=true]{border:2.5px solid var(--murekkep)}
+</style>
+<section class="tel" aria-label="Hangul okunuş ekranı">
+  <div class="ekran">
+    <div class="ust"><a href="#" class="acik" style="text-decoration:none">← VK1 1-3</a><span class="etiket vk1">연음 · s. 55</span></div>
+    <h1>Ses bağlama</h1>
+    <p style="margin:8px 0 0">받침, ünlüyle başlayan heceye geçer.</p>
+    <div class="okunus" aria-label="Kitaptan örnekler">
+      <span class="y">한국어</span><span class="o">[한구거]</span>
+      <span class="y">음악</span><span class="o">[으막]</span>
+      <span class="y">좋아요</span><span class="o">[조아요]</span>
+    </div>
+    <p class="kaynak">ㅎ받침 ünlüden önce okunmaz · VK1 s. 55 Tip</p>
+    <div style="border-top:1.5px solid var(--cizgi);margin-top:16px;padding-top:16px">
+      <p style="margin:0;font-weight:700">Nasıl okunur?</p>
+      <p class="y" style="font:700 34px/1.4 var(--han);margin:8px 0 0">먹어요</p>
+      <div class="secenek" role="group" aria-label="Seçenekler"><button type="button">[먹어요]</button><button type="button" aria-pressed="true">[머거요]</button></div>
+      <button class="buton" type="button">Kontrol et</button>
+    </div>
+  </div>
+</section>
+
+<!-- 9. SINAV -->
+<style>
+.sinav{border:1.5px solid var(--cizgi);border-radius:12px;padding:12px 14px;margin:10px 0}
+.sinav>b{display:block;font-size:16px} .sinav small{color:var(--soluk);font-size:14px}
+.kagit{display:grid;gap:4px;margin:10px 0}
+.kagit div{display:grid;grid-template-columns:28px repeat(4,36px);align-items:center;font-size:12px;color:var(--soluk);font-variant-numeric:tabular-nums}
+.kagit i{width:18px;height:18px;border-radius:50%;border:1.5px solid var(--kutu);justify-self:center}
+.kagit i.d{background:var(--murekkep);border-color:var(--murekkep)}
+.sayac{display:flex;justify-content:space-between;font-size:14px;color:var(--soluk);margin-top:8px;font-variant-numeric:tabular-nums}
+.sayac b{color:var(--murekkep)}
+</style>
+<section class="tel" aria-label="Sınav ekranı">
+  <div class="ekran">
+    <div class="ust"><h1>Sınav</h1><small>Resmî geçmiş sınavlar</small></div>
+    <div class="sinav"><b>Dinleme · 1–50</b><small>PDF + MP3 topik.go.kr'den · 60 dk</small>
+      <div class="kagit" aria-label="Cevap kâğıdı, ilk 5 soru">
+        <div>1<i class="d"></i><i></i><i></i><i></i></div><div>2<i></i><i></i><i class="d"></i><i></i></div><div>3<i></i><i class="d"></i><i></i><i></i></div><div>4<i></i><i></i><i></i><i></i></div><div>5<i></i><i></i><i></i><i></i></div>
+      </div>
+      <div class="sayac"><span>Kalan <b>41:12</b></span><span><b>3</b> / 50 işaretli</span></div>
+    </div>
+    <div class="sinav"><b>Yazma · 53</b><small>200–300 karakter · -다 üslubu</small>
+      <div class="sayac"><span>Karakter <b>164</b> / 200–300</span><span>-요 ile biten cümle: <b>1</b></span></div>
+      <p class="kaynak" style="margin-top:8px">Uygulama yazıyı puanlamaz; yalnızca sayar ve üslubu kontrol eder.</p>
+    </div>
+    <p class="bolum" style="margin-top:18px">Sonuçlar</p>
+    <div class="hakim" style="margin-top:6px;grid-template-columns:1fr auto">
+      <span>Dinleme (deneme 2)</span><b>42 / 100</b>
+      <span>Okuma (deneme 2)</span><b>47 / 100</b>
+    </div>
+  </div>
+  <nav><a href="#">Bugün</a><a href="#">Kitap</a><a href="#" aria-current="page">Sınav</a></nav>
+</section>
+
+<!-- 10. AYARLAR -->
+<style>
+.ayar{display:flex;justify-content:space-between;align-items:center;min-height:52px;border-bottom:1.5px solid var(--cizgi);font-size:16px;gap:12px}
+.ayar small{color:var(--soluk);font-size:14px;text-align:right}
+.anahtar{width:50px;height:30px;border-radius:15px;background:var(--murekkep);position:relative;flex:none}
+.anahtar::after{content:"";position:absolute;right:3px;top:3px;width:24px;height:24px;border-radius:50%;background:var(--kagit)}
+.rapor{background:var(--dikkatz);border-radius:12px;padding:12px 14px;margin-top:16px;font-size:15px}
+</style>
+<section class="tel" aria-label="Ayarlar ekranı">
+  <div class="ekran">
+    <div class="ust"><a href="#" class="acik" style="text-decoration:none">← Bugün</a></div>
+    <h1>Ayarlar</h1>
+    <div style="margin-top:12px">
+      <div class="ayar"><span>Sınav tarihi</span><small>15 Mayıs 2027</small></div>
+      <div class="ayar"><span>Günlük süre</span><small>15 dk</small></div>
+      <div class="ayar"><span>Metin boyutu</span><small>A− · A · A+</small></div>
+      <div class="ayar"><span>Türkçe kelime anlamı</span><span class="anahtar" role="switch" aria-checked="true" aria-label="Türkçe kelime anlamı"></span></div>
+      <div class="ayar"><span>Kitap paketi</span><small>Yüklü · 1.150 cümle</small></div>
+      <div class="ayar"><span>MP3'ler</span><small>48 / 60 eşlendi</small></div>
+      <div class="ayar"><span>Yedek al</span><small>Panoya kopyalar</small></div>
+    </div>
+    <div class="rapor"><b>Hata bildirimleri: 2</b><br>Bu öğeler sorulardan çıkarıldı. <button class="acik" type="button" style="padding:0;min-height:0">Dışa aktar</button></div>
+    <p class="not">Türkçe kelime anlamları kitapta yok; kitabın İngilizcesinden çevrildi. Kitabın İngilizcesi her zaman görünür.</p>
+  </div>
+</section>
+
+<!-- 11. iPAD: iki sütun -->
+<style>
+.tab{width:820px;max-width:100%;min-height:560px;border:1px solid var(--cizgi);border-radius:22px;overflow:hidden;display:grid;grid-template-columns:300px 1fr;background:var(--kagit)}
+.tab .sol{border-right:1.5px solid var(--cizgi);padding:20px}
+.tab .sag{padding:24px 28px}
+.tab .unite.secili{box-shadow:inset 4px 0 0 var(--vk2);padding-left:10px}
+@media (max-width:700px){.tab{grid-template-columns:1fr}.tab .sol{border-right:0;border-bottom:1.5px solid var(--cizgi)}}
+</style>
+<section class="tab" aria-label="iPad yatay, iki sütun">
+  <div class="sol">
+    <div class="ust"><h1>Kitap</h1></div>
+    <div class="secim" role="group" aria-label="Kitap seç"><button type="button" aria-pressed="false">VK1</button><button type="button" aria-pressed="true">VK2</button></div>
+    <a class="unite" href="#"><span class="no" style="color:var(--vk2)">4-2</span><span class="bas ko" style="font-size:16px">뉴욕으로 소포를 보내려고 하는데 얼마나 걸려요?</span><b>63%</b></a>
+    <a class="unite secili" href="#" aria-current="page"><span class="no" style="color:var(--vk2)">4-3</span><span class="bas ko" style="font-size:16px">10만 원만 환전할게요</span><b>40%</b></a>
+    <a class="unite" href="#"><span class="no" style="color:var(--vk2)">5-1</span><span class="bas ko" style="font-size:16px">경주에 간 적이 있어요?</span><b>—</b></a>
+  </div>
+  <div class="sag">
+    <span class="etiket vk2">VK2 4-3</span>
+    <p class="yapi">만</p>
+    <p style="margin:4px 0 0">Bir şeyi diğerlerinden ayırıp seçer: "sadece". İsimle kullanılır.</p>
+    <table class="tablo ko" style="max-width:360px"><tr><td>주스 + 만</td><td class="ok">→</td><td>주스만</td></tr><tr><td>학생 + 만</td><td class="ok">→</td><td>학생만</td></tr></table>
+    <p class="ko" style="margin:14px 0 0">아니요, 저는 중국<span class="hedef">에만</span> 가 봤어요.</p>
+    <p class="kaynak">VK2 s. 189</p>
+  </div>
+</section>
+
+</div>
+<script>
+{
+  const btn=document.querySelectorAll('.tekrar .acik')[0];
+  btn&&btn.addEventListener('click',()=>{
+    document.querySelectorAll('.katman,.aciklama-adim span').forEach(el=>{el.style.animation='none';void el.offsetWidth;el.style.animation='';});
+  });
+}
+</script>
+</body>
+</html>
