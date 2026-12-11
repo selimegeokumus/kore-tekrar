@@ -8,3 +8,5 @@ test/ekran/
 .DS_Store
 __pycache__/
 dist/
+sinavlar/
+topik_paketi.json

@@ -90,3 +90,11 @@ Tek kaynak: `TOPIK_proje_bilgi_paketi.md`. Bölüm 0 kuralları her şeyden önc
 
 - Kullanıcının izniyle `gh` kuruldu, kullanıcı tarayıcıdan giriş onayı verdi. Depo: https://github.com/selimegeokumus/kore-tekrar (herkese açık, kitap verisi yok). Pages kaynağı GitHub Actions.
 - Uygulama: https://selimegeokumus.github.io/kore-tekrar/ — `kitap_paketi.json` ve `data/` 404 (yayında yok, doğrulandı). Canlı adreste WebKit'te paket yükleme ve service worker denendi, sayfa hatası yok.
+
+## Ek: Resmî geçmiş TOPIK II sınavları uygulamanın içinde (tamam)
+
+- Kullanıcı istedi ve indirmeye izin verdi ("her şey"). topik.go.kr → 토픽 기출문제 풀어보기'daki 12 TOPIK II sınavı (35, 36, 37, 41, 47, 52, 60, 64, 83, 91, 96, 102): dinleme + okuma soru dosyaları, resimler (216) ve dinleme MP3'leri (12 dosya, ~640 MB) `sinavlar/` içine indirildi (git'e girmez). Sitede yazma bölümü yok.
+- **K14 Kaynak dosyalar çalıştırılmaz**: Sitenin soru dosyaları JavaScript; güvenlik için yürütülmez, `araclar/topik_ayikla.mjs` acorn ile sözdizimi ağacından yalnızca sabit metinleri alır. `araclar/topik_paket.mjs` → `topik_paketi.json` (22,8 MB; 800 px'ten geniş resimler macOS sips ile küçültüldü). Etiketler süzülür (yalnızca br, u, div); her bölümde 50 soru, resmî anahtar 50 rakam 1–4 doğrulanır. Soru üretilmez, metin ve anahtar aynen (bilgi paketi 0.6). Sitenin notu: ticari olmayan kullanım serbest; paket depoya ve yayına konmaz.
+- Uygulama: Sınav → "Resmî sınav paketini yükle" (cihaza bir kez, IndexedDB). 12 sınav listelenir; sınav açılınca resmî anahtar paketten gelir. Dinleme/okuma ekranında sorular, şıklar ve resimler; şıkka dokunmak işaretler; aynı zamanlayıcı (60/70 dk) ve "Bitir ve puanla"; yanlış sorular turuncu kenarlı, doğru şık kesik çizgili. "Sınav MP3'lerini ekle": `topik-102-dinleme.mp3` biçimindeki dosyalar sınavına kendiliğinden eşlenir.
+- Güvenlik: paket dosyadan geldiği için uygulama HTML'i yeniden süzer; resimler yalnızca `data:image/png|jpeg;base64`. Zararlı HTML'li sahte paketle denendi: metin olarak görünür, çalışmaz.
+- `test/topik_test.mjs` **geçti** (yanlış dosyanın reddi, 12 sınav, kalıcılık, MP3 eşleme, 50 soru + resim + MP3, puan 20, 40 yanlış, okuma 50 soru, zararlı HTML). Önceki testlerin hepsi yeniden geçti. Yayın JS 97,6 KB.

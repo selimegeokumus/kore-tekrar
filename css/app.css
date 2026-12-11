@@ -279,3 +279,25 @@ audio{display:block;width:100%;margin:.25rem 0 .5rem}
 p[data-a=satir],[data-a=vurgu]{min-height:44px}
 .sekmeler button{min-width:44px;justify-content:center}
 .ayar select{-webkit-appearance:none;appearance:none;padding-right:1.75rem;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%238281a9' stroke-width='2'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right .5rem center}
+/* resmî sınav soruları (topik_paketi) */
+.ts-yon{margin:1.5rem 0 .25rem;font-size:.9375rem}
+.ts-yon p{margin:0 0 .5rem}
+.ts-metin,.cerceve{border:1.5px solid var(--cizgi);border-radius:12px;padding:.75rem;margin:.5rem 0;line-height:1.75}
+.ts-ornek{margin:.25rem 0;padding-left:1.5rem}
+.ts-ornek li.secili{font-weight:700;text-decoration:underline}
+.ts-soru{padding:.875rem 0;border-bottom:1px solid var(--cizgi)}
+.ts-soru.yanlis{box-shadow:inset 3px 0 0 var(--dikkat);padding-left:.75rem}
+.ts-q{margin:0 0 .5rem;line-height:1.75}
+.ts-soru img,.ts-yon img{display:block;max-width:100%;height:auto;border-radius:6px;background:#ffffff}
+.ts-sec{display:grid;gap:6px}
+.ts-sec.resim{grid-template-columns:1fr 1fr}
+.ts-sec button{display:flex;align-items:flex-start;gap:.625rem;min-height:44px;text-align:left;border:1.5px solid var(--cizgi);border-radius:10px;background:var(--yuzey);padding:.5rem .625rem;font-size:1rem;line-height:1.5;color:inherit}
+.ts-sec.resim button{flex-direction:column;align-items:center}
+.ts-sec button span{flex:1;min-width:0}
+.ts-sec button i{flex:none;width:24px;height:24px;border-radius:50%;border:1.5px solid var(--kutu);display:grid;place-items:center;font:600 .75rem var(--ui);font-style:normal;color:var(--soluk)}
+.ts-sec button[aria-pressed=true]{border-color:var(--murekkep)}
+.ts-sec button[aria-pressed=true] i{background:var(--murekkep);border-color:var(--murekkep);color:var(--kagit)}
+.ts-sec button.anah i{border:2px dashed var(--murekkep)}
+.ts-sec button:disabled{opacity:1;cursor:default}
+a.sinav{display:block;color:inherit;text-decoration:none}
+a.buton{display:grid;place-items:center;text-decoration:none}
