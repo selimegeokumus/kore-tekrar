@@ -4,14 +4,14 @@
 @font-face{font-family:"Hahmlet";src:url(../fonts/Hahmlet.subset.woff2) format("woff2");font-weight:100 900;font-display:swap}
 :root{
   --kagit:#ffffff; --yuzey:#ffffff; --murekkep:#232953; --soluk:#5b6180; --cizgi:#dfe0ef; --kutu:#8281a9;
-  --vk1:#8062b0; --vk2:#4b853e; --vk1z:#f1eaff; --vk2z:#e3f5df; --kopru:#f4cd4b;
+  --vk1:#8062b0; --vk2:#4b853e; --vk2y:#48823b; --vk1z:#f1eaff; --vk2z:#e3f5df; --kopru:#f4cd4b;
   --muhur:#c93029; --dikkat:#c8741d; --dikkatz:#ffeed6;
   --ui:"Pretendard","Apple SD Gothic Neo",-apple-system,system-ui,sans-serif;
   --han:"Hahmlet","AppleMyungjo","Apple SD Gothic Neo",serif;
 }
 @media (prefers-color-scheme:dark){:root{
   --kagit:#141728; --yuzey:#1c2035; --murekkep:#e8ebf6; --soluk:#a9b0cb; --cizgi:#2f3147; --kutu:#6e6d94;
-  --vk1:#b59be6; --vk2:#81bd74; --vk1z:#322843; --vk2z:#20341b; --muhur:#f66e60; --dikkat:#f2a359; --dikkatz:#402811;
+  --vk1:#b59be6; --vk2:#81bd74; --vk2y:#81bd74; --vk1z:#322843; --vk2z:#20341b; --muhur:#f66e60; --dikkat:#f2a359; --dikkatz:#402811;
 }}
 *{box-sizing:border-box;min-width:0}
 html{font:-apple-system-body;height:100%}
@@ -174,7 +174,7 @@ nav.sekme a:active{background:var(--vk1z)}
 .bolum{font-size:.8125rem;color:var(--soluk);font-weight:700;margin:1rem 0 .25rem}
 .unite{display:grid;grid-template-columns:44px 1fr auto;gap:4px 12px;align-items:center;padding:11px 0;border-bottom:1.5px solid var(--cizgi);text-decoration:none;color:inherit;min-height:56px}
 .unite .no{font:700 .9375rem var(--ui);color:var(--vk1);font-variant-numeric:tabular-nums}
-.unite.vk2 .no{color:var(--vk2)}
+.unite.vk2 .no{color:var(--vk2y)}
 .unite .bas{font:600 1.0625rem/1.35 var(--ui)} .unite small{grid-column:2;color:var(--soluk);font-size:.8125rem}
 .unite b{font-size:.875rem;font-variant-numeric:tabular-nums} .unite b.zayif{color:var(--muhur)}
 .unite.secili{box-shadow:inset 4px 0 0 var(--vk1);padding-left:10px}
@@ -195,7 +195,7 @@ nav.sekme a:active{background:var(--vk1z)}
 .tablo tr.hatali td{color:var(--soluk);font-weight:400}
 .diyalog p{display:grid;grid-template-columns:3.25rem 1fr;gap:8px;margin:0;padding:6px 0}
 .diyalog .kim{font-size:.875rem;color:var(--vk1);font-weight:700;padding-top:3px}
-.vk2 .diyalog .kim,.diyalog.vk2 .kim{color:var(--vk2)}
+.vk2 .diyalog .kim,.diyalog.vk2 .kim{color:var(--vk2y)}
 .diyalog .en{display:block;font-size:.9375rem;color:var(--soluk);line-height:1.5}
 .diyalog p.vurgu{background:var(--vk1z);border-radius:6px}
 .tip{border:1.5px solid var(--cizgi);border-radius:12px;padding:12px 14px;margin-top:1rem}
@@ -246,7 +246,7 @@ nav.sekme a:active{background:var(--vk1z)}
 .ayar{display:flex;justify-content:space-between;align-items:center;min-height:52px;border-bottom:1.5px solid var(--cizgi);font-size:1rem;gap:12px;padding:.25rem 0}
 .ayar small{color:var(--soluk);font-size:.875rem;text-align:right}
 .ayar select,.ayar input[type=date]{font-size:1rem;min-height:44px;border:1.5px solid var(--kutu);border-radius:10px;background:var(--yuzey);padding:0 .5rem}
-.anahtar{width:50px;height:30px;border-radius:15px;background:var(--kutu);position:relative;flex:none;border:0;padding:0}
+.anahtar{width:50px;height:44px;border-radius:15px/22px;background:var(--kutu);background-clip:padding-box;position:relative;flex:none;border:7px solid transparent;border-width:7px 0;padding:0}
 .anahtar::after{content:"";position:absolute;left:3px;top:3px;width:24px;height:24px;border-radius:50%;background:var(--kagit);transition:transform .15s}
 .anahtar[aria-checked=true]{background:var(--murekkep)}
 .anahtar[aria-checked=true]::after{transform:translateX(20px)}
@@ -274,4 +274,8 @@ audio{display:block;width:100%;margin:.25rem 0 .5rem}
 .baglac li{display:flex;flex-wrap:wrap;align-items:baseline;gap:.375rem;min-height:40px;border-bottom:1px solid var(--cizgi);padding:.375rem 0;font-size:.9375rem}
 .baglac li .ko{font-weight:700;font-size:1.0625rem}
 .baglac li .kaynak{margin:0}
-.baglac li.var b{color:var(--vk2)}
+.baglac li.var b{color:var(--murekkep)}
+/* dokunma alanı ≥ 44 px (Pre-Delivery Checklist) */
+p[data-a=satir],[data-a=vurgu]{min-height:44px}
+.sekmeler button{min-width:44px;justify-content:center}
+.ayar select{-webkit-appearance:none;appearance:none;padding-right:1.75rem;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%238281a9' stroke-width='2'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right .5rem center}
