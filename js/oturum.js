@@ -98,7 +98,7 @@
     ['karisik', 'Karışık', 'Gramer, kelime, diyalog', 'gwd'],
     ['g', 'Gramer', 'Boşluk, çekim, tablo, ayırt etme', 'g'],
     ['w', 'Kelime', 'Çoktan seçmeli, iki yönlü', 'w'],
-    ['z', 'ZOR KELİMELER', 'TOPIK I–II kelime listesi (NIKL), kitapta olmayanlar', 'z'],
+    ['z', 'ZOR KELİMELER', 'TOPIK II kelime listesi, İngilizce anlamlı', 'z'],
     ['d', 'Diyalog', 'Satırları konuşma sırasına diz', 'd']
   ];
   function gorulme(o) { var x = D().srs[o.key]; return x ? x.s || 1 : 0; }
@@ -243,7 +243,8 @@
   }
   // Dinleme soruları Yanlışlarım'a girmez (kullanıcı isteği); eski kayıtlar temizlenir
   // Dinleme ve (kaldırılan) dikte yanlışları Yanlışlarım'da tutulmaz
-  function dinlemeTemizle() { var Y = D().yanlis; Object.keys(Y).forEach(function (k) { if (/^ts:\d+:d:|^k:/.test(k)) delete Y[k]; }); }
+  // Zor kelime listesi değişince listede olmayan eski zor kelime yanlışları da silinir
+  function dinlemeTemizle() { var Y = D().yanlis; Object.keys(Y).forEach(function (k) { if (/^ts:\d+:d:|^k:/.test(k) || (/^z:/.test(k) && !V.W[k])) delete Y[k]; }); }
   A.ekranlar.bugun = function () {
     dinlemeTemizle();
     var d = D(), bugun = A.gunNo(), H = havuz(), s = '<div class="ekran">';
@@ -296,7 +297,7 @@
   function kaynakSoru(c) { return A.kaynak(c); }
   function cumleSoru(c, h) { return '<p class="ko" style="margin:0">' + A.cumle(c.ko, [h], true) + '</p>' + kaynakSoru(c); }
   function wKaynak(w) { return w.zor ? '<p class="kaynak">' + zKaynak(w) + '</p>' : '<p class="kaynak">' + A.etiket(w.kitap, w.kitap + ' ' + w.ilk) + '&nbsp; dizin, s. ' + w.sayfa.join(', ') + '</p>'; }
-  function zKaynak(w) { return A.etiket('topik', 'TOPIK') + '&nbsp; NIKL kelime listesi, ' + (w.s === 'A' ? 'A (başlangıç)' : 'B (orta)') + ' · anlamlar çeviri'; }
+  function zKaynak(w) { return A.etiket('topik', 'TOPIK II') + '&nbsp; kelime listesi (learning-korean.com), no. ' + w.no; }
   function soruBasi(metin, anahtar) { return '<p class="soru">' + A.bayrak(anahtar) + metin + '</p>'; }
   function govde(x) {
     var l, c, w, g, t;

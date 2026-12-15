@@ -3,6 +3,7 @@
 Bu dosya, projeye yeni bir Claude oturumunda kaldığı yerden devam etmek içindir. Ayrıntılı geçmiş ve tüm kararlar (K1–K17) `İLERLEME.md`'de; asıl şartname `TOPIK_proje_bilgi_paketi.md` (bölüm 0 kuralları).
 
 ## Kullanıcı ve amaç
+- Zor kelimelere Türkçe/kendi çevirini ekleme (kullanıcı kararı: yalnız listenin İngilizcesi).
 - Kullanıcı Türkçe konuşur; iki kişi (kullanıcı + sevgilisi) TOPIK II'ye hazırlanıyor. **Vitamin Korean 1–2'yi bitirdiler**; uygulama yalnızca **tekrar** için.
 - İstekleri: kategori kategori **rastgele** tekrar, **Yanlışlarım**, resmî sınavlar. İstemedikleri: günlük dakika hedefi, haftalık şerit, ünite kilidi/kitap sırası, gramer basamağı, yazma alanı (51–54), Hangul soruları, kitap MP3 özelliği. Bunları geri getirme.
 - Adımlar arasında soru sormadan ilerlemeyi sever; ama dışa dönük/geri alınamaz işlerde (indirme, yayın) onay al.
@@ -18,7 +19,7 @@ Bu dosya, projeye yeni bir Claude oturumunda kaldığı yerden devam etmek için
 - Düz kitap verisini herkese açık yere koyma (kullanıcı istese de; şifreli yol bu yüzden var).
 - TOPIK sınav MP3'leri kopyalanmaz; uygulama `https://www.topik.go.kr/asset/exam/examNN/mp3/NN_2.mp3` adresinden akışla çalar.
 - İndirilen topik.go.kr JS dosyaları **çalıştırılmaz**; `araclar/topik_ayikla.mjs` acorn ile yalnızca ayrıştırır.
-- Korece metin üretilmez: her şey veriden, kaynak etiketiyle. İstisnalar İLERLEME.md'de (K3, K7, K10, K18: zor kelimelerin İng./Türkçe anlamı Claude çevirisi `data/zor/*.tsv`, Korece NIKL `data/nikl_hakseupyong_eohwi.txt`; K15: günün eki için 322 cümlenin Claude çevirisi, "çeviri" işaretli, `data/cumle_tr.json`).
+- Korece metin üretilmez: her şey veriden, kaynak etiketiyle. İstisnalar İLERLEME.md'de (K3, K7, K10, K15: günün eki için 322 cümlenin Claude çevirisi, "çeviri" işaretli, `data/cumle_tr.json`).
 
 ## Yapı
 - Saf HTML/CSS/JS, ES2019, Safari 15 uyumlu, çerçevesiz. `index.html` → `js/motor.js, depo.js, veri.js, app.js, kitap.js, oturum.js, sinav.js`, `css/app.css`, `sw.js`.
@@ -26,7 +27,7 @@ Bu dosya, projeye yeni bir Claude oturumunda kaldığı yerden devam etmek için
 - `app.js`: yönlendirme (`#/bugun` = Tekrar, `#/kitap`, `#/u/…`, `#/sinav/…`, `#/yanlislar`, `#/oturum`, `#/ayarlar`), ilk açılış (şifreyle paket indirme `paketIndir`, dosyadan yükleme yedek yol), Ayarlar, hata bildir, `data-a` olay delegasyonu (`App.eylem`).
 - `depo.js`: localStorage `koreTekrar` `{v:1, ayar, srs, log, yanlis, oturum, rapor, sinav:{denemeler}}`; IndexedDB `kore-tekrar` › `kv` (`paket`, `topik`). Yedek al/yükle/birleştir.
 - `veri.js`: paketi indeksler (`Veri.U, G, Gl, C, W, D …`).
-- `oturum.js`: Tekrar ekranı (günün eki, Yanlışlarım kartı, kategoriler `KAT`: karisik/g/w/z/d; `z` = kırmızı ZOR KELİMELER, NIKL listesi, anahtar `z:`, `Veri` bunları `P.kelimeler` sonuna `zor:true` ile ekler), oturum motoru, soru tipleri, Yanlışlarım (`A.yanlisEkle`, iki kez üst üste doğru → çıkar), Yanlışlarım listesi.
+- `oturum.js`: Tekrar ekranı (günün eki, Yanlışlarım kartı, kategoriler `KAT`: karisik/g/w/z/d; `z` = kırmızı ZOR KELİMELER, learning-korean.com TOPIK II listesi 2.661 kelime yalnız İngilizce (`data/topik2662.tsv`), anahtar `z:`, `Veri` bunları `P.kelimeler` sonuna `zor:true` ile ekler), oturum motoru, soru tipleri, Yanlışlarım (`A.yanlisEkle`, iki kez üst üste doğru → çıkar), Yanlışlarım listesi.
   - Soru tipleri: gramer `bo` boşluk, `ck` çekim, `tb` kitap tablosu, `tp` Tip cümlesi, `ay` ayırt etme; kelime `km` Korece→anlam, `kr` anlam→Korece (4 şık), `ak` yazarak; `sr` diyalog sıralama; `ts` resmî okuma sorusu (yalnız Yanlışlarım'da).
   - Seçim: önce vadesi gelenler (Leitner 1-2-4-7-15-30, 20'lik grubun en çok yarısı; oturum sınırsız, liste bitince `doldur` yeni grup ekler; "Kaydet ve çık" özeti yalnız yanlış varsa Tekrar ekranının başında), sonra hiç/en uzun süredir görülmeyenler. Üslup farkı (-아/어요 ↔ -ㅂ/습니다) `Motor.bul` ile kabul.
 - `kitap.js`: Kitap sekmesi, gramer kartları, hece animasyonu (`A.sahne`), karıştırma setleri `SETLER`.
@@ -47,5 +48,5 @@ Bu dosya, projeye yeni bir Claude oturumunda kaldığı yerden devam etmek için
 ## Açık kalanlar / fikirler
 - Dinleme sorularına kayıt içi zaman damgası (soruya atlama) yok; bu yüzden dinleme yanlışları Yanlışlarım'a girmiyor.
 - Cihazlar/kişiler arası eşitleme yok (yalnız elle yedek).
-- 1.995 zor kelimenin anlamları (`data/zor/*.tsv`) ve 322 Türkçe cümle çevirisi ve ayırt etme setlerindeki Türkçe açıklamalar kimse tarafından kontrol edilmedi.
+- 322 Türkçe cümle çevirisi ve ayırt etme setlerindeki Türkçe açıklamalar kimse tarafından kontrol edilmedi.
 - Gerçek cihazda performans (23 MB sınav paketi) denenmedi.

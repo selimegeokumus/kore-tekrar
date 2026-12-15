@@ -171,3 +171,11 @@ Tek kaynak: `TOPIK_proje_bilgi_paketi.md`. Bölüm 0 kuralları her şeyden önc
 - Ayrı sayaç tutulmaz: öğenin son görülme zamanı (`srs.s`) kategorinin tur başlangıcıyla (`tur[kat] = { b: başlangıç, n: tur no }`) karşılaştırılır. Hepsi görülünce yeni tur başlar, sayaç 0'a döner, kartta "· 2. tur" yazar. Soru seçimi zaten en uzun süredir görülmeyenleri öne aldığından tur sırayla ilerler (test: yeni oturumun 20 sorusu da bu turda yapılmamışlardan).
 - Yedek birleştirmede daha yeni başlayan tur kazanır. Hata bildirilip çıkarılan öğe toplamdan düşer.
 - Test: `oturum_test` (başta 0, 3 diyalog sonrası Diyalog ve Karışık 3, tamamlanınca 0 + "2. tur", yeni turda artış). Hepsi **geçti**. Yayın JS 82,8 KB.
+
+## Değişiklik: ZOR KELİMELER artık yalnız TOPIK II kelime listesi (tamam)
+
+- Kullanıcı istedi: learning-korean.com'daki "TOPIK II Vocabulary (Intermediate)" PDF'i (`https://learning-korean.com/DL/topik-2662.pdf`, 34 sayfa, 2.662 kelime) **yalnızca PDF'teki İngilizcesiyle**; Türkçe çeviri yok, Claude çevirisi yok. Önceki NIKL listesi ve Claude çevirileri (K18) **tamamen silindi** (`data/zor/`, `data/nikl_hakseupyong_eohwi.txt`), çünkü kalanların anlamı Claude çevirisiydi.
+- **K19 PDF ayıklama**: Metin PDFKit ile alındı. PDF'in metin katmanında "세" hecesi hiç yok (fontta kayıp): 세금 → "금", 자세히 → "자히" gibi 23 kelime bozuk çıkıyordu. Sayfalar görüntüye çevrilip macOS Vision ile OCR yapıldı; her kelime OCR'la karşılaştırıldı. OCR'daki yazılış, metin katmanındakine yalnız "세" eklenmiş hâliyse düzeltildi (23); diğer farkların hepsi OCR hatası (metin katmanı doğru). Başka kayıp hece yok. İngilizce sütunu da OCR'la karşılaştırıldı: anlamca fark yok. Sıra (가나다) ve çift kontrolü temiz.
+- 2334 취업: PDF'te İngilizcesi boş (görüntüden doğrulandı) → alınmadı. Sonuç **2.661 kelime** (`data/topik2662.tsv`: no, Korece, İngilizce; git'e girmez; şifreli kitap paketinde). Kitapta da olan kelimeler çıkarılmadı (kullanıcı "hepsini" dedi).
+- Ekranda: kaynak satırı "TOPIK II · kelime listesi (learning-korean.com), no. N"; anlam yalnız listenin İngilizcesi, "çeviri" işareti yok. Listede olmayan eski zor kelime yanlışları Yanlışlarım'dan temizlenir.
+- Testler güncellendi, hepsi **geçti**.

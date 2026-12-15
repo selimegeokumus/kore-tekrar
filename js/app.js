@@ -53,8 +53,8 @@ var App = (function () {
   function cevirmeBtn(hedefId, metin) { return '<button class="acik" type="button" data-a="goster" data-v="' + hedefId + '" aria-expanded="false">' + (metin || 'İngilizcesini göster') + '</button>'; }
   // Kelime anlamı: kitabın İngilizcesi asıl kaynak; Türkçe "çeviri" işaretli (bölüm 0.4)
   function anlam(w) {
-    var tr = D.ayar.tr && w.tr ? '<p class="ceviri">' + esc(w.tr) + (w.ck ? '<span class="ck" title="' + (w.zor ? 'NIKL listesinde anlam yok; Claude çevirisi' : 'Kitapta yok; kitabın İngilizcesinden çevrildi') + '">çeviri</span>' : '') + '</p>' : '';
-    return '<p class="ceviri"><span class="gizli">' + (w.zor ? 'İngilizcesi (çeviri): ' : 'Kitabın İngilizcesi: ') + '</span>' + esc(w.en) + '</p>' + tr;
+    var tr = D.ayar.tr && w.tr ? '<p class="ceviri">' + esc(w.tr) + (w.ck ? '<span class="ck" title="Kitapta yok; kitabın İngilizcesinden çevrildi">çeviri</span>' : '') + '</p>' : '';
+    return '<p class="ceviri"><span class="gizli">' + (w.zor ? 'Listenin İngilizcesi: ' : 'Kitabın İngilizcesi: ') + '</span>' + esc(w.en) + '</p>' + tr;
   }
   function bayrak(anahtar) { return '<button class="ikon bayrak" type="button" data-a="hata" data-v="' + esc(anahtar) + '" aria-label="Hata bildir">' + ikon('bayrak', 20) + '</button>'; }
 
