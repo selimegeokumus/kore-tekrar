@@ -2,11 +2,11 @@
 var Veri = (function () {
   'use strict';
   var V = { P: null };
-  var BEK = { uniteler: 30, gramer: 81, cumleler: 1150, ornekler: 682, cekim: 203, ipuclari: 6, kelimeler: 1126, hangulKelime: 113, hangulOkunus: 50 };
+  var BEK = { uniteler: 30, gramer: 81, cumleler: 1150, ornekler: 682, cekim: 203, ipuclari: 6, kelimeler: 1126, hangulKelime: 113, hangulOkunus: 50, zor: 2661 };
 
   function dogrula(P) {
     if (!P || P.tur !== 'kore-tekrar-kitap-paketi' || P.v !== 1) throw new Error('Bu dosya kitap_paketi.json değil.');
-    ['uniteler', 'cumleler', 'ornekler', 'cekim', 'ipuclari', 'kelimeler'].forEach(function (k) { if (!Array.isArray(P[k])) throw new Error('Paket eksik: ' + k); });
+    ['uniteler', 'cumleler', 'ornekler', 'cekim', 'ipuclari', 'kelimeler', 'zor'].forEach(function (k) { if (!Array.isArray(P[k])) throw new Error('Paket eksik: ' + k); });
     if (!P.hangul || !Array.isArray(P.hangul.kelimeler)) throw new Error('Paket eksik: hangul');
     var s = P.sayilar || {};
     for (var k in BEK) if (s[k] !== BEK[k]) throw new Error('Paket sayıları tutmuyor (' + k + '). Paketi yeniden üret.');
@@ -75,8 +75,8 @@ var Veri = (function () {
       w.i = i; w.key = 'w:' + w.kitap + ':' + w.ko + ':' + w.en; W[w.key] = w;
       w.unite.forEach(function (u) { var k = w.kitap + ' ' + u; (WU[k] = WU[k] || []).push(w); });
     });
-    // Zor kelimeler (TOPIK II kelime listesi, yalnız listenin İngilizcesi): kelime sorularıyla aynı biçim; anahtar 'z:' (ayrı kategori). Eski pakette yok.
-    (P.zor || []).forEach(function (z) {
+    // Zor kelimeler (TOPIK II kelime listesi, yalnız listenin İngilizcesi): kelime sorularıyla aynı biçim; anahtar 'z:' (ayrı kategori)
+    P.zor.forEach(function (z) {
       var w = { kitap: 'TOPIK', ko: z.ko, en: z.en, tr: '', ck: false, zor: true, no: z.no, ilk: '', unite: [], sayfa: [] };
       w.i = P.kelimeler.length; w.key = 'z:' + z.ko + ':' + z.en; W[w.key] = w; P.kelimeler.push(w);
     });

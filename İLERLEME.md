@@ -179,3 +179,10 @@ Tek kaynak: `TOPIK_proje_bilgi_paketi.md`. Bölüm 0 kuralları her şeyden önc
 - 2334 취업: PDF'te İngilizcesi boş (görüntüden doğrulandı) → alınmadı. Sonuç **2.661 kelime** (`data/topik2662.tsv`: no, Korece, İngilizce; git'e girmez; şifreli kitap paketinde). Kitapta da olan kelimeler çıkarılmadı (kullanıcı "hepsini" dedi).
 - Ekranda: kaynak satırı "TOPIK II · kelime listesi (learning-korean.com), no. N"; anlam yalnız listenin İngilizcesi, "çeviri" işareti yok. Listede olmayan eski zor kelime yanlışları Yanlışlarım'dan temizlenir.
 - Testler güncellendi, hepsi **geçti**.
+
+## Düzeltme: zor kelime pürüzleri; sıfırdan kurulum için eski veri kodu kaldırıldı (tamam)
+
+- **Yazma sorusu** yalnız düz Korece kelimede: "~회" ve kitaptaki işaretli girişler ("N년", "드시다(먹다/마시다)", "이/가 있다" … 24 kelime) artık yazdırılmaz, yalnız çoktan seçmeli sorulur.
+- **Şık türü**: Çeldirici aynı türden seçilir: "to …" (fiil/sıfat), "being …" (zor listedeki -적 sözcükleri, 64 kelime), diğerleri. Eş anlam süzgecinde "being" de atılır. Test: 40 oturumda uygunsuz çeldirici 0.
+- **Sıfırdan kurulum** (kullanıcı kararı: geçmiş silinip yeniden kurulacak): eski kayıt temizleyicileri (dinleme/dikte/eski zor yanlışları), dikte soru tipi kalıntısı, IndexedDB'deki boş `mp3` deposu kaldırıldı. Kitap paketinde `zor` artık zorunlu (2.661, sayı denetimi `Veri` ve `paket_uret`'te). Yedek biçimi aynı.
+- Testler hepsi **geçti**. Yayın JS 82,6 KB.

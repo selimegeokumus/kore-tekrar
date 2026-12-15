@@ -59,12 +59,13 @@
   function rastgele(a) { return a[Math.floor(Math.random() * a.length)]; }
 
   // Anlamın sözcükleri ("to go (somewhere)" → go, somewhere): eş anlamlı şıkları elemek için
-  function sozler(en) { return en.toLowerCase().replace(/\([^)]*\)/g, ' ').replace(/^to /, '').split(/[^a-z']+/).filter(function (x) { return x.length > 2 && !/^(the|and|for|someone|something|one's|with)$/.test(x); }); }
-  function fiil(w) { return /^to /i.test(w.en); }
+  function sozler(en) { return en.toLowerCase().replace(/\([^)]*\)/g, ' ').replace(/^(to|being) /, '').split(/[^a-z']+/).filter(function (x) { return x.length > 2 && !/^(the|and|for|someone|something|one's|with)$/.test(x); }); }
+  // Şık türü: fiil/sıfat ("to …"), -적 sıfatı ("being …", zor kelime listesi), diğerleri; çeldirici aynı türden
+  function tur(w) { return /^to /i.test(w.en) ? 'f' : /^being /i.test(w.en) ? 's' : 'i'; }
   function kelimeSec(w) {
     var S = sozler(w.en), gor = {}, sec = [w.i];
     gor[w.en] = gor[w.ko] = 1;
-    function uygun(v) { return !gor[v.en] && !gor[v.ko] && fiil(v) === fiil(w) && !sozler(v.en).some(function (x) { return S.indexOf(x) >= 0; }); }
+    function uygun(v) { return !gor[v.en] && !gor[v.ko] && tur(v) === tur(w) && !sozler(v.en).some(function (x) { return S.indexOf(x) >= 0; }); }
     // çeldiriciler: önce aynı ünite, sonra aynı kitap, sonra her yer
     [function (v) { return v.kitap === w.kitap && v.ilk === w.ilk; }, function (v) { return v.kitap === w.kitap; }, function () { return true; }].forEach(function (f) {
       A.karistir(V.P.kelimeler.filter(f)).forEach(function (v) { if (sec.length < 4 && uygun(v)) { gor[v.en] = gor[v.ko] = 1; sec.push(v.i); } });
@@ -75,7 +76,8 @@
     var s = D().srs[o.key];
     if (o.t === 'w' || o.t === 'z') {
       // Kelime: Korece → anlam ya da anlam → Korece (çoktan seçmeli); bilinen kelimede yazarak da sorulur
-      var tip = rastgele(s && s.k >= 2 ? ['km', 'kr', 'ak'] : ['km', 'kr']);
+      // Yazarak yalnız düz Korece kelimede ("~회", "N년", "드시다(먹다/마시다)" gibi işaretli olanlar yazdırılmaz)
+      var tip = rastgele(s && s.k >= 2 && /^[가-힣 ]+$/.test(o.w.ko) ? ['km', 'kr', 'ak'] : ['km', 'kr']);
       return tip === 'ak' ? { tip: 'ak', key: o.key } : { tip: tip, key: o.key, sec: kelimeSec(o.w) };
     }
     if (o.t === 'g') return gramerSorusu(o.g, rastgele(rastgele(gramerTurleri(o.g))));
@@ -140,7 +142,7 @@
     Depo.kaydet();
     return { sorular: sira.map(soruUret).filter(Boolean), i: 0, ts: Date.now(), kat: K[0], ek: 0, cik: 0, top: 0, dg: 0 };
   }
-  A.olustur = olustur;
+  A.olustur = olustur; A.soruUret = soruUret;
 
   // ——— Yanlışlarım: yanlış yapılan (ve sınavda boş bırakılan) her soru buraya düşer;
   // sonradan iki kez üst üste doğru yapılınca çıkar. Kelimede yön önemsiz (kelime kendisi), gramerde aynı cümle sorulur.
@@ -164,7 +166,7 @@
     if (/^[wz]:/.test(q.key)) { w = V.W[q.key]; return w && soruUret({ t: q.key.charAt(0), key: q.key, w: w }); }
     if (q.key.indexOf('g:') === 0) { var g = V.G[q.key.slice(2)]; return g && gramerSorusu(g, q); }
     if (q.tip === 'sr') return V.D[q.key] && { tip: 'sr', key: q.key, sira: karisikSira(V.D[q.key].ids) };
-    return q.tip === 'dk' ? null : q; // dikte kaldırıldı; eski kayıtlar sorulmaz
+    return q;
   }
   function yanlisOturumu() {
     var Y = D().yanlis, L = A.karistir(Object.keys(Y).map(function (k) { return Y[k]; })).sort(function (a, b) { return (a.d || 0) - (b.d || 0); });
@@ -191,7 +193,6 @@
     return '<li><span><b>' + b + '</b><small>' + a + ' · ' + y.n + ' kez yanlış' + (y.d ? ', 1 kez doğru' : '') + '</small></span><button class="acik" type="button" data-a="yanlisCikar" data-v="' + esc(k) + '">Çıkar</button></li>';
   }
   A.ekranlar.yanlislar = function () {
-    dinlemeTemizle();
     var Y = D().yanlis, K = Object.keys(Y).sort(function (a, b) { return Y[b].s - Y[a].s; });
     A.ciz('<div class="ekran"><div class="ust"><a class="ikon sol" href="#/bugun" aria-label="Tekrar">' + A.ikon('geri') + '</a><h1>Yanlışlarım</h1><small class="sayi">' + K.length + '</small></div>' +
       (K.length ? '<button class="buton" type="button" data-a="kat" data-v="yanlis">Çalış</button><p class="not">En yeniler üstte. Bildiğin bir şeyi "Çıkar" ile listeden at; iki kez üst üste doğru yapınca kendiliğinden çıkar.</p><ul class="yanlis-liste">' + K.map(function (k) { return yanlisSatir(k, Y[k]); }).join('') + '</ul>' : '<p class="bos">Yanlışın yok.</p>') + '</div>');
@@ -241,12 +242,7 @@
     var T = L.filter(function (l) { return l.c.tr; }), K = T.length ? T : L;
     return { g: g, l: K[Math.floor(gun / V.Gl.length) % K.length] };
   }
-  // Dinleme soruları Yanlışlarım'a girmez (kullanıcı isteği); eski kayıtlar temizlenir
-  // Dinleme ve (kaldırılan) dikte yanlışları Yanlışlarım'da tutulmaz
-  // Zor kelime listesi değişince listede olmayan eski zor kelime yanlışları da silinir
-  function dinlemeTemizle() { var Y = D().yanlis; Object.keys(Y).forEach(function (k) { if (/^ts:\d+:d:|^k:/.test(k) || (/^z:/.test(k) && !V.W[k])) delete Y[k]; }); }
   A.ekranlar.bugun = function () {
-    dinlemeTemizle();
     var d = D(), bugun = A.gunNo(), H = havuz(), s = '<div class="ekran">';
     s += '<div class="ust"><h1>Tekrar</h1><a class="ikon" href="#/ayarlar" aria-label="Ayarlar">' + A.ikon('ayar') + '</a></div>';
     if (sonOzet) { s += '<div class="ozet" role="status" style="margin:0 0 1rem">' + sonOzet + '</div>'; sonOzet = ''; }
@@ -350,7 +346,7 @@
       return;
     }
     var gv = govde(x);
-    if (!gv) { o.i++; Depo.kaydet(); return A.ekranlar.oturum(); } // eski kayıttaki artık sorulmayan tip (ör. dikte)
+    if (!gv) { o.i++; Depo.kaydet(); return A.ekranlar.oturum(); } // gösterilemeyen soru (ör. hata bildirilip çıkarılmış) atlanır
     var s = '<div class="ekran"><div class="oturum-ust"><small class="sayi kaynak" style="margin:0">' + (o.top ? o.top + ' soru · ' + o.dg + ' doğru' : '') + '</small><button class="acik" type="button" data-a="kaydetCik">Kaydet ve çık</button></div>';
     if (x.tekrar) s += '<p class="kaynak" style="margin:0 0 .5rem">Az önce yanlış yapılan soru, bir kez daha</p>';
     s += '<div id="soru">' + gv + '</div><div id="geri" aria-live="polite"></div><div id="dugmeler">';

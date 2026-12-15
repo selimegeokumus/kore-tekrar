@@ -42,6 +42,23 @@ export default async function ({ s, S, bekle, dogru }) {
   dogru(zr[0] === 20 && zr[1] && zr[2] && zr[3] === 2661 && zr[4], `Zor kelimeler: 20 soru, hepsi zor listeden (${zr[3]} kelime), şıklar tek doğru, yalnız İngilizce (Türkçe yok)`);
   dogru(await s.evaluate(() => Array.from(document.querySelectorAll('.kaynak')).some(k => /learning-korean\.com\), no\. \d+/.test(k.textContent)) && !/çeviri/.test(document.getElementById('ekran').textContent)), 'zor kelime sorusunda kaynak (liste + numara), çeviri yok');
   await s.screenshot({ path: ekran('tip-zor') });
+  const zt = await s.evaluate(() => {
+    const tur = e => /^to /i.test(e) ? 'f' : /^being /i.test(e) ? 's' : 'i';
+    let kotu = 0, being = 0, ak = 0; const eskiSrs = Depo.D.srs, eskiO = Depo.D.oturum;
+    Depo.D.srs = {}; Veri.P.kelimeler.forEach(w => { Depo.D.srs[w.key] = { k: 3, n: 1, d: 0, s: 1 }; });
+    for (let i = 0; i < 40; i++) {
+      Depo.D.oturum = null; const o = App.olustur(i % 2 ? 'z' : 'w');
+      o.sorular.forEach(q => { const w = Veri.W[q.key];
+        if (q.tip === 'ak') { if (!/^[가-힣 ]+$/.test(w.ko)) ak++; return; }
+        if (tur(w.en) === 's') being++;
+        q.sec.forEach(j => { if (tur(Veri.P.kelimeler[j].en) !== tur(w.en)) kotu++; }); });
+    }
+    const z = Veri.W[Object.keys(Veri.W).find(k => Veri.W[k].ko === '~회')], N = Veri.P.kelimeler.find(w => w.ko === 'N년');
+    let akVar = false; for (let i = 0; i < 200; i++) { const q = App.soruUret({ t: 'z', key: z.key, w: z }); const q2 = App.soruUret({ t: 'w', key: N.key, w: N }); if (q.tip === 'ak' || q2.tip === 'ak') akVar = true; }
+    Depo.D.srs = eskiSrs; Depo.D.oturum = eskiO; Depo.kaydet();
+    return [kotu, being, ak, akVar];
+  });
+  dogru(zt[0] === 0 && zt[1] > 0 && zt[2] === 0 && !zt[3], `şıklar aynı türden ("being …" sorusu ${zt[1]}, uygunsuz çeldirici ${zt[0]}); "~회", "N년" yazarak sorulmuyor`);
   await cevapla(true); await s.click('[data-a=sonraki]'); await bekle(60);
   dogru(await s.evaluate(() => Object.keys(Depo.D.yanlis).some(k => k.startsWith('z:'))), 'yanlış zor kelime Yanlışlarım\'a düştü');
   await s.click('[data-a=kaydetCik]'); await bekle(300);

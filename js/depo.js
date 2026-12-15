@@ -29,12 +29,12 @@ var Depo = (function () {
     catch (e) { if (!uyarildi && self.App) { uyarildi = true; App.bildir('Kayıt yapılamadı: cihaz belleği dolu olabilir. Yedek al.'); } }
   }
 
-  // IndexedDB: 'kv' (kitap ve sınav paketi); 'mp3' eski sürümden kaldı, boş
+  // IndexedDB: 'kv' (kitap ve sınav paketi)
   function db() {
     if (dbS) return dbS;
     dbS = new Promise(function (ok, red) {
       var r = indexedDB.open('kore-tekrar', 1);
-      r.onupgradeneeded = function () { var d = r.result; d.createObjectStore('kv'); d.createObjectStore('mp3'); };
+      r.onupgradeneeded = function () { var d = r.result; d.createObjectStore('kv'); };
       r.onsuccess = function () { ok(r.result); };
       r.onerror = function () { red(r.error); };
     });
@@ -53,7 +53,7 @@ var Depo = (function () {
   function koy(depo, k, v) { return islem(depo, 'readwrite', function (s) { s.put(v, k); }); }
   function sil(depo, k) { return islem(depo, 'readwrite', function (s) { s.delete(k); }); }
   function anahtarlar(depo) { return islem(depo, 'readonly', function (s) { return s.getAllKeys(); }); }
-  function temizle() { return Promise.all(['kv', 'mp3'].map(function (d) { return islem(d, 'readwrite', function (s) { s.clear(); }); })); }
+  function temizle() { return islem('kv', 'readwrite', function (s) { s.clear(); }); }
 
   // Yedek al / yükle (bölüm 5A): yalnızca ilerleme, kitap metni yok
   function yedekMetni() { return JSON.stringify({ tur: 'kore-tekrar-yedek', v: 1, tarih: new Date().toISOString(), veri: D }); }

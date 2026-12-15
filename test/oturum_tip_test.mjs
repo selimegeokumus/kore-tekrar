@@ -6,7 +6,6 @@ export default async function ({ s, S, bekle, dogru }) {
   async function cevapla() {
     const x = await s.evaluate(() => App.oturumSoru());
     tipSay[x.tip] = (tipSay[x.tip] || 0) + 1; const yanlis = tipSay[x.tip] % 2 === 0;
-    if (x.tip === 'dk' || x.tip === 'dn') { await s.click('[data-a=bilmiyorum]').catch(() => {}); return x; }
     if (['ay', 'km', 'kr'].includes(x.tip)) {
       const j = await s.evaluate(([x, y]) => { const k = x.tip === 'ay' ? x.sec.indexOf(x.key.slice(2)) : x.sec.findIndex(i => Veri.P.kelimeler[i].en === Veri.W[x.key].en); return y ? (k + 1) % x.sec.length : k; }, [x, yanlis]);
       await s.click(`.secenekler button[data-v="${j}"]`); await s.click('[data-a=kontrol]');

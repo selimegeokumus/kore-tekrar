@@ -52,7 +52,6 @@ for (const l of readFileSync(join(kok, 'data', 'topik2662.tsv'), 'utf8').split('
   if (zorGor.has(ko)) throw new Error('topik2662.tsv: iki kez ' + ko);
   zorGor.add(ko); zor.push({ no: +no, ko, en });
 }
-if (zor.length !== 2661) throw new Error('Zor kelime sayısı 2661 değil: ' + zor.length);
 
 const paket = {
   tur: 'kore-tekrar-kitap-paketi', v: 1,
@@ -76,7 +75,7 @@ paket.sayilar = {
   kelimeler: kelimeler.length, hangulKelime: paket.hangul.kelimeler.length,
   hangulOkunus: paket.hangul.okunus.length, zor: zor.length
 };
-const bek = { uniteler: 30, gramer: 81, cumleler: 1150, ornekler: 682, cekim: 203, ipuclari: 6, kelimeler: 1126, hangulKelime: 113, hangulOkunus: 50 };
+const bek = { uniteler: 30, gramer: 81, cumleler: 1150, ornekler: 682, cekim: 203, ipuclari: 6, kelimeler: 1126, hangulKelime: 113, hangulOkunus: 50, zor: 2661 };
 for (const k in bek) if (paket.sayilar[k] !== bek[k]) throw new Error(`Sayı tutmuyor: ${k} ${paket.sayilar[k]} ≠ ${bek[k]}`);
 writeFileSync(join(kok, 'kitap_paketi.json'), JSON.stringify(paket));
 console.log('kitap_paketi.json yazıldı', paket.sayilar);
