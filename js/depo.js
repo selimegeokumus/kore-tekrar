@@ -6,7 +6,7 @@ var Depo = (function () {
     return {
       v: 1, guncel: 0,
       ayar: { boyut: 1, tr: true, klavye: false, anaEkran: false },
-      srs: {}, log: [], yanlis: {}, oturum: null, rapor: [],
+      srs: {}, log: [], yanlis: {}, oturum: null, rapor: [], tur: {},
       sinav: { denemeler: [] }
     };
   }
@@ -82,6 +82,8 @@ var Depo = (function () {
         G.sort(function (p, q) { return p.ts - q.ts; });
       });
     });
+    // Kategori turları: daha yeni başlayan tur kazanır
+    for (k in b.tur) if (!a.tur[k] || b.tur[k].b > a.tur[k].b) a.tur[k] = b.tur[k];
     if ((b.guncel || 0) > (a.guncel || 0)) a.ayar = b.ayar;
     kaydet();
   }

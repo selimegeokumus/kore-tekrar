@@ -276,6 +276,7 @@ a.buton{display:grid;place-items:center;text-decoration:none}
 .kat small{display:block;color:var(--soluk);font-size:.875rem}
 .kat.ana{border-color:var(--murekkep);border-width:2px}
 .kat-y{font-weight:700;font-size:.9375rem}
+.kat small.sayac{color:var(--murekkep);font-variant-numeric:tabular-nums;margin-top:.125rem} .kat .sayac strong{font-weight:700}
 .kat-y.zayif{color:var(--muhur)}
 @media (min-width:600px){.katlar{grid-template-columns:1fr 1fr}.kat.ana{grid-column:1/-1}}
 .kat.yanlis-kat{border-color:var(--muhur);border-width:2px}

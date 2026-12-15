@@ -47,6 +47,24 @@ export default async function ({ s, S, bekle, dogru }) {
   await s.click('[data-a=kaydetCik]'); await bekle(300);
   dogru(/zor kelime/.test(await s.textContent('.yanlis-kat')), 'Yanlışlarım kartında "zor kelime" sayısı');
   await s.evaluate(() => { Depo.D.yanlis = {}; Object.keys(Depo.D.srs).forEach(k => { if (k.startsWith('z:')) delete Depo.D.srs[k]; }); Depo.D.log = []; Depo.kaydet(); }); await s.goto(S.url + '#/bugun'); await bekle(300);
+  // Tur sayacı: kartta "yapılan / toplam"; çözüp çıkınca artar; hepsi bitince 0'a döner, "2. tur"
+  const say = k => s.evaluate(k => document.querySelector(`[data-a=kat][data-v=${k}] .sayac`).textContent, k);
+  await s.evaluate(() => { Depo.D.srs = {}; Depo.D.tur = {}; Depo.D.yanlis = {}; Depo.D.oturum = null; Depo.kaydet(); }); await s.goto(S.url + '#/bugun'); await bekle(300);
+  const s0 = await say('d'), sw0 = await say('w');
+  dogru(/^0 \/ 56$/.test(s0) && /^0 \/ 1126$/.test(sw0), 'tur sayacı başta 0: Diyalog ' + s0 + ', Kelime ' + sw0);
+  await s.click('[data-a=kat][data-v=d]'); await bekle(300); await coz(3, false); await s.click('[data-a=kaydetCik]'); await bekle(300);
+  const s1 = await say('d'), sk1 = await say('karisik');
+  dogru(/^3 \/ 56$/.test(s1) && /^3 \/ 1263$/.test(sk1), '3 diyalog çözüp çıkınca: Diyalog ' + s1 + ', Karışık ' + sk1);
+  await s.click('[data-a=kat][data-v=d]'); await bekle(300);
+  const yeni = await s.evaluate(() => Depo.D.oturum.sorular.slice(0, 20).filter(q => !Depo.D.srs[q.key]).length);
+  dogru(yeni === 20, 'yeni oturum önce bu turda yapılmamışlardan: ' + yeni + '/20');
+  await s.evaluate(() => { const t = Date.now(); Object.keys(Veri.D).forEach(k => { Depo.D.srs[k] = { k: 2, n: 1, d: App.gunNo() + 2, s: t }; }); Depo.D.oturum = null; Depo.kaydet(); }); await s.goto(S.url + '#/bugun'); await bekle(300);
+  const s2 = await say('d');
+  dogru(/^0 \/ 56 · 2\. tur$/.test(s2), 'hepsi yapılınca sayaç sıfırlandı: ' + s2);
+  await s.click('[data-a=kat][data-v=d]'); await bekle(300); await coz(1, false); await s.click('[data-a=kaydetCik]'); await bekle(300);
+  dogru(/^1 \/ 56 · 2\. tur$/.test(await say('d')), 'yeni turda sayaç yeniden artıyor');
+  await s.screenshot({ path: ekran('tur-sayac') });
+  await s.evaluate(() => { Depo.D.srs = {}; Depo.D.tur = {}; Depo.D.log = []; Depo.D.yanlis = {}; Depo.D.oturum = null; Depo.kaydet(); }); await s.goto(S.url + '#/bugun'); await bekle(300);
   dogru(await s.evaluate(() => !document.querySelector('.hakim, .cubuk') && !/Sınava/.test(document.getElementById('ekran').textContent)), 'Tekrar: hâkimiyet çubukları ve sınav sayacı yok');
   // Yanlış yapılmadıysa "Kaydet ve çık" özet göstermez: hiç çözmeden ve 1 doğruyla
   await s.click('[data-a=kat][data-v=w]'); await bekle(300);

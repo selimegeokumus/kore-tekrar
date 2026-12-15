@@ -222,6 +222,15 @@
 
   // ——— Tekrar ekranı: kategoriler ———
   function katSayi(H, K) { return H.filter(function (o) { return K[3].indexOf(o.t) >= 0; }).length; }
+  // Tur sayacı: tur başından beri en az bir kez cevaplanan öğe / kategorideki öğe. Hepsi görülünce yeni tur, sayaç 0.
+  // Ayrı sayaç tutulmaz: öğenin son görülme zamanı (srs.s) tur başlangıcıyla karşılaştırılır.
+  function katTur(H, K) {
+    var d = D(), t = d.tur[K[0]] || { b: 0, n: 1 }, L = H.filter(function (o) { return K[3].indexOf(o.t) >= 0; });
+    var n = L.filter(function (o) { var x = d.srs[o.key]; return x && (x.s || 0) >= t.b; }).length;
+    if (L.length && n >= L.length) { t = d.tur[K[0]] = { b: Date.now(), n: t.n + 1 }; n = 0; Depo.kaydet(); }
+    return { n: n, top: L.length, tur: t.n };
+  }
+  A.katTur = function (k) { return katTur(havuz(), KAT.filter(function (x) { return x[0] === k; })[0]); };
   function katYuzde(K) {
     var L = D().log.filter(function (l) { return K[3].indexOf(l[1].charAt(0)) >= 0; }).slice(-100);
     return L.length < 5 ? null : Math.round(L.reduce(function (t, l) { return t + l[3]; }, 0) / L.length * 100);
@@ -247,10 +256,11 @@
     var yn = Object.keys(d.yanlis).length;
     s += '<div class="katlar">' + (yn ? '<div class="yanlis-blok"><button class="kat yanlis-kat" type="button" data-a="kat" data-v="yanlis"><span><b>Yanlışlarım · ' + yn + '</b><small>' + yanlisOzet() + '</small></span></button><a class="acik" href="#/yanlislar">Listeyi gör</a></div>' :
       '<div class="kat yanlis-kat bos-kat"><span><b>Yanlışlarım</b><small>Yanlış yaptığın her soru buraya düşer; iki kez üst üste doğru yapınca çıkar.</small></span></div>') + KAT.map(function (K) {
-      var n = katSayi(H, K); if (!n) return '';
-      var y = katYuzde(K);
-      return '<button class="kat' + (K[0] === 'karisik' ? ' ana' : K[0] === 'z' ? ' zor' : '') + '" type="button" data-a="kat" data-v="' + K[0] + '"><span><b>' + K[1] + '</b><small>' + K[2] + ' · ' + n + '</small></span>' + (y == null ? '' : '<span class="sayi kat-y' + (y < 60 ? ' zayif' : '') + '" aria-label="son cevaplarda doğru oranı">%' + y + '</span>') + '</button>';
-    }).join('') + '</div><p class="not" id="bos-not" role="status"></p><p class="kaynak">Yüzdeler: son cevaplarındaki doğru oranı. Yanlış yaptıkların ertesi gün öncelikle geri gelir.</p></div>';
+      if (!katSayi(H, K)) return '';
+      var y = katYuzde(K), t = katTur(H, K);
+      return '<button class="kat' + (K[0] === 'karisik' ? ' ana' : K[0] === 'z' ? ' zor' : '') + '" type="button" data-a="kat" data-v="' + K[0] + '"><span><b>' + K[1] + '</b><small>' + K[2] + '</small>' +
+        '<small class="sayac" aria-label="' + (t.tur > 1 ? t.tur + '. tur, ' : '') + t.top + ' öğeden ' + t.n + ' tanesi bu turda yapıldı"><strong>' + t.n + '</strong> / ' + t.top + (t.tur > 1 ? ' · ' + t.tur + '. tur' : '') + '</small></span>' + (y == null ? '' : '<span class="sayi kat-y' + (y < 60 ? ' zayif' : '') + '" aria-label="son cevaplarda doğru oranı">%' + y + '</span>') + '</button>';
+    }).join('') + '</div><p class="not" id="bos-not" role="status"></p><p class="kaynak">Sayaç: bu turda yaptığın / toplam; hepsini yapınca yeni tur başlar, sayaç sıfırdan sayar. Yüzdeler: son cevaplarındaki doğru oranı. Yanlış yaptıkların ertesi gün öncelikle geri gelir.</p></div>';
     A.ciz(s);
   };
   function baslat(kat) {

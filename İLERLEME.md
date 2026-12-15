@@ -164,3 +164,10 @@ Tek kaynak: `TOPIK_proje_bilgi_paketi.md`. Bölüm 0 kuralları her şeyden önc
 - `araclar/paket_uret.mjs` her satırı NIKL listesinde A/B olarak doğrular, çift satırı reddeder; `kitap_paketi.json` → `zor` (şifreli `paket/kitap.bin`). Eski pakette `zor` yoksa kategori görünmez (Ayarlar → Paketleri yeniden indir).
 - **Uygulama**: Tekrar ekranında Kelime'nin altında kırmızı **ZOR KELİMELER** kategorisi. Sorular kelime ile aynı: Korece → anlam, anlam → Korece (4 şık, çeldiriciler aynı aşamadaki zor kelimelerden), bilinen kelimede yazarak. Leitner, Yanlışlarım ("zor kelime"), doğru oranı aynı. Anahtar `z:`; Karışık'a girmez.
 - Testler: `oturum_test` (kategori sırası ve kırmızı yazı, 20 soru hepsi zor listeden, şıklar tek doğru, kitap kelimesi yok, kaynak + çeviri işareti, Yanlışlarım'a düşme).
+
+## Ek: Kategori kartlarında tur sayacı (tamam)
+
+- Her kategori kartında **yapılan / toplam** (ör. "100 / 1126"): bu turda en az bir kez cevaplanan öğe sayısı. Çözüp "Kaydet ve çık" deyince artar. Karışık kendi turunu sayar (gramer + kelime + diyalog); Karışık'ta çözülen kelime Kelime kartında da sayılır.
+- Ayrı sayaç tutulmaz: öğenin son görülme zamanı (`srs.s`) kategorinin tur başlangıcıyla (`tur[kat] = { b: başlangıç, n: tur no }`) karşılaştırılır. Hepsi görülünce yeni tur başlar, sayaç 0'a döner, kartta "· 2. tur" yazar. Soru seçimi zaten en uzun süredir görülmeyenleri öne aldığından tur sırayla ilerler (test: yeni oturumun 20 sorusu da bu turda yapılmamışlardan).
+- Yedek birleştirmede daha yeni başlayan tur kazanır. Hata bildirilip çıkarılan öğe toplamdan düşer.
+- Test: `oturum_test` (başta 0, 3 diyalog sonrası Diyalog ve Karışık 3, tamamlanınca 0 + "2. tur", yeni turda artış). Hepsi **geçti**. Yayın JS 82,8 KB.
