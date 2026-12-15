@@ -1,4 +1,4 @@
-/* Kayıt (bölüm 5A): ilerleme localStorage'da sürümlü JSON { v: 1 }; kitap paketi, MP3 ve PDF IndexedDB'de. */
+/* Kayıt: ilerleme localStorage'da sürümlü JSON { v: 1 }; kitap ve sınav paketi IndexedDB'de. */
 var Depo = (function () {
   'use strict';
   var AD = 'koreTekrar', D = null, dbS = null;

@@ -4,7 +4,7 @@
 @font-face{font-family:"Hahmlet";src:url(../fonts/Hahmlet.subset.woff2) format("woff2");font-weight:100 900;font-display:swap}
 :root{
   --kagit:#ffffff; --yuzey:#ffffff; --murekkep:#232953; --soluk:#5b6180; --cizgi:#dfe0ef; --kutu:#8281a9;
-  --vk1:#8062b0; --vk2:#4b853e; --vk2y:#48823b; --vk1z:#f1eaff; --vk2z:#e3f5df; --kopru:#f4cd4b;
+  --vk1:#8062b0; --vk2:#4b853e; --vk2y:#48823b; --vk1z:#f1eaff; --vk2z:#e3f5df;
   --muhur:#c93029; --dikkat:#c8741d; --dikkatz:#ffeed6;
   --ui:"Pretendard","Apple SD Gothic Neo",-apple-system,system-ui,sans-serif;
   --han:"Hahmlet","AppleMyungjo","Apple SD Gothic Neo",serif;
@@ -196,7 +196,6 @@ nav.sekme a:active{background:var(--vk1z)}
 .okunus{display:grid;grid-template-columns:1fr auto;max-width:22rem;gap:2px 16px;align-items:baseline;margin:.875rem 0}
 .okunus .y{font:700 1.625rem/1.4 var(--han)} .okunus .o{font:500 1.25rem/1.4 var(--ui);color:var(--soluk)}
 .harfler{font:700 1.375rem/1.6 var(--han);margin:.25rem 0}
-.ses{width:100%;margin:.5rem 0}
 
 /* iPad iki sütun: yatayda solda liste, sağda içerik */
 .duzen{display:block}
@@ -216,7 +215,6 @@ nav.sekme a:active{background:var(--vk1z)}
 .sinav>b{display:block;font-size:1rem} .sinav small{color:var(--soluk);font-size:.875rem}
 .sayac{display:flex;justify-content:space-between;font-size:.875rem;color:var(--soluk);margin-top:8px;font-variant-numeric:tabular-nums;gap:.5rem;flex-wrap:wrap}
 .sayac b{color:var(--murekkep)}
-.sayac b.uyari{color:var(--muhur)}
 .yapiskan{position:-webkit-sticky;position:sticky;top:0;background:var(--kagit);z-index:10;padding:.5rem 0;border-bottom:1.5px solid var(--cizgi)}
 
 /* Ayarlar */

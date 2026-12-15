@@ -213,7 +213,7 @@
       if (!(q.tekrar && ok)) { s.k = ok ? Math.min(6, s.k + 1) : 1; s.d = bugun + ARALIK[s.k - 1]; }
       s.n++; s.s = Date.now(); d.srs[q.key] = s;
     }
-    d.log.push([Date.now(), q.key, '', ok ? 1 : 0]); // 3. alan eski ünite hâkimiyetindendi; yedek biçimi aynı kalsın
+    d.log.push([Date.now(), q.key, ok ? 1 : 0]);
     if (d.log.length > 6000) d.log = d.log.slice(-6000);
     o.top = (o.top || 0) + 1; o.dg = (o.dg || 0) + (ok ? 1 : 0);
     if (ok) { if (yanlisDogru(q)) o.cik++; } else if (A.yanlisEkle(q)) o.ek++;
@@ -227,15 +227,14 @@
   // Hepsi yapılınca sıfırdan başlar (tur başlangıcı yenilenir).
   // Ayrı sayaç tutulmaz: öğenin son görülme zamanı (srs.s) tur başlangıcıyla karşılaştırılır.
   function katTur(H, K) {
-    var d = D(), t = d.tur[K[0]] || { b: 0, n: 1 }, L = H.filter(function (o) { return K[3].indexOf(o.t) >= 0; });
+    var d = D(), t = d.tur[K[0]] || { b: 0 }, L = H.filter(function (o) { return K[3].indexOf(o.t) >= 0; });
     var n = L.filter(function (o) { var x = d.srs[o.key]; return x && (x.s || 0) >= t.b; }).length;
-    if (L.length && n >= L.length) { t = d.tur[K[0]] = { b: Date.now(), n: t.n + 1 }; n = 0; Depo.kaydet(); }
-    return { n: n, top: L.length, tur: t.n };
+    if (L.length && n >= L.length) { d.tur[K[0]] = { b: Date.now() }; n = 0; Depo.kaydet(); }
+    return { n: n, top: L.length };
   }
-  A.katTur = function (k) { return katTur(havuz(), KAT.filter(function (x) { return x[0] === k; })[0]); };
   function katYuzde(K) {
     var L = D().log.filter(function (l) { return K[3].indexOf(l[1].charAt(0)) >= 0; }).slice(-100);
-    return L.length < 5 ? null : Math.round(L.reduce(function (t, l) { return t + l[3]; }, 0) / L.length * 100);
+    return L.length < 5 ? null : Math.round(L.reduce(function (t, l) { return t + l[2]; }, 0) / L.length * 100);
   }
   // Günün eki: her gün sıradaki gramer (81 günde bir döngü), kitabın en kısa 4 örneğinden biri; Türkçe "çeviri" işaretli
   function gununEki(gun) {

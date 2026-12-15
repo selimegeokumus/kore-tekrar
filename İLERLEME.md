@@ -198,3 +198,8 @@ Tek kaynak: `TOPIK_proje_bilgi_paketi.md`. Bölüm 0 kuralları her şeyden önc
 - **Karışık**: Gramer, kelime, zor kelime ve diyalogdan; her soru için tür rastgele (dördü eşit şans), o türden rastgele öğe. Sabit sıra (eski 7'lik desen) ve "önce görülmeyenler" Karışık'ta yok; diğer kategorilerde aynen. Vadesi gelen yanlışlar ve karıştırılan gramer ikizi aynen. Test: 30 grupta dört tür de 140+ kez, 30 grupta 30 farklı sıra.
 - **Sayaç**: Karışık kartında yok. Diğerlerinde "kaç farklı öğe yapıldı / toplam": 10 soru → 10, sonra 20 daha → 30 (aynı öğe tekrar gelirse bir kez). Hepsi yapılınca sessizce 0'dan başlar; "N. tur" yazısı ve Tekrar ekranının altındaki sayaç açıklaması kaldırıldı.
 - Testler hepsi **geçti**.
+
+## Temizlik (tamam)
+
+- Kullanılmayanlar silindi: `A.katTur` dışa açımı, sayaçtaki tur numarası (`tur[kat].n`), günlükteki boş eski alan (artık `[zaman, anahtar, doğru]`; yeni kurulumdan beri), eski yazma alanından kalan `.sayac b.uyari`, kullanılmayan `.ses` ve `--kopru`, MP3/PDF'ten söz eden eski yorum. Tarama: tek geçen fonksiyon yok; kalan "kullanılmıyor" görünenler test kancaları ya da dinamik sınıflar (`vk1`, `isaret`).
+- Hızlı kontrol: tüm testler ve tüm ekranlar (sayfa hatası yok) **geçti**. Yayın JS 82,3 KB.
