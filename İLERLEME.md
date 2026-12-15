@@ -155,3 +155,12 @@ Tek kaynak: `TOPIK_proje_bilgi_paketi.md`. Bölüm 0 kuralları her şeyden önc
 ## Ek: Korece şıklarda cevaptan sonra anlamlar (tamam)
 
 - "Korecesi hangisi?" (`kr`) sorusunda cevap verildikten sonra (doğru ya da yanlış) her Korece şıkkın altında kitabın İngilizcesi görünür; Türkçe kelime anlamı ayarı açıksa yanında Türkçesi ("to meet · buluşmak"). Cevaptan önce görünmez. `oturum_tip_test` her `kr` sorusunda dört şıkkı denetliyor; hepsi **geçti**.
+
+## Ek: ZOR KELİMELER (TOPIK I–II kelime listesi) (tamam)
+
+- **Kaynak**: Resmî bir "TOPIK kelime listesi" yok; TOPIK kelime listelerinin hepsi Ulusal Kore Dili Enstitüsü'nün (국립국어원, NIKL) **한국어 학습용 어휘 목록**'ne (2003, 5.965 kelime, A/B/C aşama) dayanır. Dosya korean.go.kr → Other Public Sources'tan indirildi (CP949 → UTF-8), `data/nikl_hakseupyong_eohwi.txt` (git'e girmez).
+- **Seçim**: A (1. aşama, ~TOPIK I) + B (2. aşama, ~TOPIK II orta); C (ileri) alınmadı. Yardımcı fiiller ve özel adlar (yer, ülke) çıkarıldı. Kitabın kelime dizininde (öbekler dahil: "여행을 하다" → 여행, 여행하다; "꽃가게" → 가게) ve Hangul bölümünde olanlar çıkarıldı. Aynı yazılışlı sesteş kelimeler tek kartta (ör. 가리다: "to cover, to block; to tell apart"). Sonuç **1.995 kelime**.
+- **K18 Anlamlar çeviri**: NIKL listesi anlam vermez. Korece yazılış listeden aynen; İngilizce ve Türkçe anlamı Claude listenin hanja ve örnek ipuçlarına bakarak yazdı (`data/zor/*.tsv`, git'e girmez). Uygulamada "çeviri" işaretli, kaynak satırı "TOPIK · NIKL kelime listesi, A (başlangıç) / B (orta) · anlamlar çeviri". Kimse kontrol etmedi; hatalıysa Hata bildir.
+- `araclar/paket_uret.mjs` her satırı NIKL listesinde A/B olarak doğrular, çift satırı reddeder; `kitap_paketi.json` → `zor` (şifreli `paket/kitap.bin`). Eski pakette `zor` yoksa kategori görünmez (Ayarlar → Paketleri yeniden indir).
+- **Uygulama**: Tekrar ekranında Kelime'nin altında kırmızı **ZOR KELİMELER** kategorisi. Sorular kelime ile aynı: Korece → anlam, anlam → Korece (4 şık, çeldiriciler aynı aşamadaki zor kelimelerden), bilinen kelimede yazarak. Leitner, Yanlışlarım ("zor kelime"), doğru oranı aynı. Anahtar `z:`; Karışık'a girmez.
+- Testler: `oturum_test` (kategori sırası ve kırmızı yazı, 20 soru hepsi zor listeden, şıklar tek doğru, kitap kelimesi yok, kaynak + çeviri işareti, Yanlışlarım'a düşme).

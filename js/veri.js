@@ -75,6 +75,11 @@ var Veri = (function () {
       w.i = i; w.key = 'w:' + w.kitap + ':' + w.ko + ':' + w.en; W[w.key] = w;
       w.unite.forEach(function (u) { var k = w.kitap + ' ' + u; (WU[k] = WU[k] || []).push(w); });
     });
+    // Zor kelimeler (TOPIK I–II, NIKL listesi): kelime sorularıyla aynı biçim; anahtar 'z:' (ayrı kategori). Eski pakette yok.
+    (P.zor || []).forEach(function (z) {
+      var w = { kitap: 'TOPIK', ko: z.ko, en: z.en, tr: z.tr, ck: true, zor: true, s: z.s, ilk: z.s, unite: [], sayfa: [] };
+      w.i = P.kelimeler.length; w.key = 'z:' + z.ko + ':' + z.en; W[w.key] = w; P.kelimeler.push(w);
+    });
     V.W = W; V.WU = WU;
 
     // Hangul

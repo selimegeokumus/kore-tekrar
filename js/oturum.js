@@ -8,7 +8,7 @@
   // ——— öğe havuzu ———
   function havuz() {
     var h = [];
-    V.P.kelimeler.forEach(function (w) { h.push({ key: w.key, t: 'w', u: w.kitap + ' ' + w.ilk, r: ['w:' + w.i], w: w }); });
+    V.P.kelimeler.forEach(function (w) { h.push({ key: w.key, t: w.zor ? 'z' : 'w', u: w.kitap + ' ' + w.ilk, r: ['w:' + w.i], w: w }); });
     V.Gl.forEach(function (g) { h.push({ key: 'g:' + g.id, t: 'g', u: g.u.k, r: ['g:' + g.id], g: g }); });
     Object.keys(V.D).forEach(function (k) { var d = V.D[k]; h.push({ key: k, t: 'd', u: d.u, r: d.ids.map(function (i) { return 'c:' + i; }), d: d }); });
     return h.filter(function (o) { return !A.raporlu(o.r) && soruVar(o); });
@@ -73,7 +73,7 @@
   }
   function soruUret(o) {
     var s = D().srs[o.key];
-    if (o.t === 'w') {
+    if (o.t === 'w' || o.t === 'z') {
       // Kelime: Korece → anlam ya da anlam → Korece (çoktan seçmeli); bilinen kelimede yazarak da sorulur
       var tip = rastgele(s && s.k >= 2 ? ['km', 'kr', 'ak'] : ['km', 'kr']);
       return tip === 'ak' ? { tip: 'ak', key: o.key } : { tip: tip, key: o.key, sec: kelimeSec(o.w) };
@@ -98,6 +98,7 @@
     ['karisik', 'Karışık', 'Gramer, kelime, diyalog', 'gwd'],
     ['g', 'Gramer', 'Boşluk, çekim, tablo, ayırt etme', 'g'],
     ['w', 'Kelime', 'Çoktan seçmeli, iki yönlü', 'w'],
+    ['z', 'ZOR KELİMELER', 'TOPIK I–II kelime listesi (NIKL), kitapta olmayanlar', 'z'],
     ['d', 'Diyalog', 'Satırları konuşma sırasına diz', 'd']
   ];
   function gorulme(o) { var x = D().srs[o.key]; return x ? x.s || 1 : 0; }
@@ -143,7 +144,7 @@
 
   // ——— Yanlışlarım: yanlış yapılan (ve sınavda boş bırakılan) her soru buraya düşer;
   // sonradan iki kez üst üste doğru yapılınca çıkar. Kelimede yön önemsiz (kelime kendisi), gramerde aynı cümle sorulur.
-  function yid(q) { return q.key.indexOf('w:') === 0 ? q.key : q.key + '|' + q.tip + '|' + (q.l != null ? q.l : q.t != null ? q.t : q.c || ''); }
+  function yid(q) { return /^[wz]:/.test(q.key) ? q.key : q.key + '|' + q.tip + '|' + (q.l != null ? q.l : q.t != null ? q.t : q.c || ''); }
   function sade(q) { var x = JSON.parse(JSON.stringify(q)); delete x.tekrar; delete x.sec; delete x.sira; return x; }
   A.yanlisEkle = function (q) {
     var Y = D().yanlis, k = yid(q), y = Y[k] || { q: sade(q), n: 0 };
@@ -160,7 +161,7 @@
   function yanlisSorusu(y) {
     var q = y.q, w;
     if (q.tip === 'ts') return A.topikSoru(q.key) ? { tip: 'ts', key: q.key } : null;
-    if (q.key.indexOf('w:') === 0) { w = V.W[q.key]; return w && soruUret({ t: 'w', key: q.key, w: w }); }
+    if (/^[wz]:/.test(q.key)) { w = V.W[q.key]; return w && soruUret({ t: q.key.charAt(0), key: q.key, w: w }); }
     if (q.key.indexOf('g:') === 0) { var g = V.G[q.key.slice(2)]; return g && gramerSorusu(g, q); }
     if (q.tip === 'sr') return V.D[q.key] && { tip: 'sr', key: q.key, sira: karisikSira(V.D[q.key].ids) };
     return q.tip === 'dk' ? null : q; // dikte kaldırıldı; eski kayıtlar sorulmaz
@@ -172,15 +173,15 @@
     return S.length ? { sorular: S, i: 0, ts: Date.now(), kat: 'yanlis', ek: 0, cik: 0, top: 0, dg: 0 } : null;
   }
   function yanlisOzet() {
-    var Y = D().yanlis, n = { w: 0, g: 0, d: 0, t: 0 };
+    var Y = D().yanlis, n = { w: 0, z: 0, g: 0, d: 0, t: 0 };
     Object.keys(Y).forEach(function (k) { n[k.charAt(0)] = (n[k.charAt(0)] || 0) + 1; });
-    return [[n.w, 'kelime'], [n.g, 'gramer'], [n.d, 'diyalog'], [n.t, 'sınav sorusu']].filter(function (x) { return x[0]; }).map(function (x) { return x[0] + ' ' + x[1]; }).join(' · ');
+    return [[n.w, 'kelime'], [n.z, 'zor kelime'], [n.g, 'gramer'], [n.d, 'diyalog'], [n.t, 'sınav sorusu']].filter(function (x) { return x[0]; }).map(function (x) { return x[0] + ' ' + x[1]; }).join(' · ');
   }
 
   // Yanlışlarım listesi: hepsini gör, bildiğini çıkar
   function yanlisSatir(k, y) {
     var q = y.q, b, a = '', w, l, t;
-    if (q.key.indexOf('w:') === 0) { w = V.W[q.key]; if (!w) return ''; b = '<span class="ko">' + esc(w.ko) + '</span>'; a = esc(w.en) + (D().ayar.tr && w.tr ? ' · ' + esc(w.tr) : ''); }
+    if (/^[wz]:/.test(q.key)) { w = V.W[q.key]; if (!w) return ''; b = '<span class="ko">' + esc(w.ko) + '</span>'; a = esc(w.en) + (D().ayar.tr && w.tr ? ' · ' + esc(w.tr) : ''); }
     else if (q.tip === 'bo' || q.tip === 'ck' || q.tip === 'ay') { l = V.P.ornekler[q.l]; b = '<span class="ko">' + A.cumle(l.c.ko, [l.hedef]) + '</span>'; a = '<span class="ko">' + esc(l.g.yapi) + '</span> · ' + l.c.kitap + ' ' + l.c.unite; }
     else if (q.tip === 'tb') { t = V.P.cekim[q.t]; b = '<span class="ko">' + esc(t.sol + ' + ' + t.ek + ' → ' + t.sonuc) + '</span>'; a = 'kitabın tablosu · ' + t.kitap + ' s. ' + t.sayfa; }
     else if (q.tip === 'tp') { b = '<span class="ko">' + esc(V.C[q.c].ko) + '</span>'; a = 'Tip cümlesi'; }
@@ -248,7 +249,7 @@
       '<div class="kat yanlis-kat bos-kat"><span><b>Yanlışlarım</b><small>Yanlış yaptığın her soru buraya düşer; iki kez üst üste doğru yapınca çıkar.</small></span></div>') + KAT.map(function (K) {
       var n = katSayi(H, K); if (!n) return '';
       var y = katYuzde(K);
-      return '<button class="kat' + (K[0] === 'karisik' ? ' ana' : '') + '" type="button" data-a="kat" data-v="' + K[0] + '"><span><b>' + K[1] + '</b><small>' + K[2] + ' · ' + n + '</small></span>' + (y == null ? '' : '<span class="sayi kat-y' + (y < 60 ? ' zayif' : '') + '" aria-label="son cevaplarda doğru oranı">%' + y + '</span>') + '</button>';
+      return '<button class="kat' + (K[0] === 'karisik' ? ' ana' : K[0] === 'z' ? ' zor' : '') + '" type="button" data-a="kat" data-v="' + K[0] + '"><span><b>' + K[1] + '</b><small>' + K[2] + ' · ' + n + '</small></span>' + (y == null ? '' : '<span class="sayi kat-y' + (y < 60 ? ' zayif' : '') + '" aria-label="son cevaplarda doğru oranı">%' + y + '</span>') + '</button>';
     }).join('') + '</div><p class="not" id="bos-not" role="status"></p><p class="kaynak">Yüzdeler: son cevaplarındaki doğru oranı. Yanlış yaptıkların ertesi gün öncelikle geri gelir.</p></div>';
     A.ciz(s);
   };
@@ -284,7 +285,8 @@
   });
   function kaynakSoru(c) { return A.kaynak(c); }
   function cumleSoru(c, h) { return '<p class="ko" style="margin:0">' + A.cumle(c.ko, [h], true) + '</p>' + kaynakSoru(c); }
-  function wKaynak(w) { return '<p class="kaynak">' + A.etiket(w.kitap, w.kitap + ' ' + w.ilk) + '&nbsp; dizin, s. ' + w.sayfa.join(', ') + '</p>'; }
+  function wKaynak(w) { return w.zor ? '<p class="kaynak">' + zKaynak(w) + '</p>' : '<p class="kaynak">' + A.etiket(w.kitap, w.kitap + ' ' + w.ilk) + '&nbsp; dizin, s. ' + w.sayfa.join(', ') + '</p>'; }
+  function zKaynak(w) { return A.etiket('topik', 'TOPIK') + '&nbsp; NIKL kelime listesi, ' + (w.s === 'A' ? 'A (başlangıç)' : 'B (orta)') + ' · anlamlar çeviri'; }
   function soruBasi(metin, anahtar) { return '<p class="soru">' + A.bayrak(anahtar) + metin + '</p>'; }
   function govde(x) {
     var l, c, w, g, t;
@@ -431,7 +433,7 @@
       if (x.tip === 'ck') { var l = V.P.ornekler[x.l]; anim = A.sahne(l.sozluk_bicimi, l.yol.yol[0], l.hedef); }
       var acik = g ? kural(g) + ikiz(g) : '';
       if (x.tip === 'tp') { var t2 = V.P.ipuclari[x.ti]; acik = '<p>' + esc(t2.aciklama_tr) + '</p><p class="kaynak" style="margin:0">Kitabın ipucu · ' + t2.kitap + ' s. ' + t2.sayfa + '</p>'; }
-      if (x.tip === 'ak') acik = '<p>Kelime dizini: ' + V.W[x.key].kitap + ' s. ' + V.W[x.key].sayfa.join(', ') + '</p>';
+      if (x.tip === 'ak') acik = V.W[x.key].zor ? '<p>' + zKaynak(V.W[x.key]) + '</p>' : '<p>Kelime dizini: ' + V.W[x.key].kitap + ' s. ' + V.W[x.key].sayfa.join(', ') + '</p>';
       geri = y + anim + '<div class="geri">' + acik + '<p class="ikiz">Yanlışlarım\'a eklendi' + (x.tekrar ? '.' : '; birkaç soru sonra bir kez daha gelecek.') + '</p></div>' + ac;
     }
     sonuc(ok, geri);

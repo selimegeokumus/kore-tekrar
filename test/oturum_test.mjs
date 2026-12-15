@@ -34,7 +34,19 @@ export default async function ({ s, S, bekle, dogru }) {
 
   await s.goto(S.url + '#/bugun'); await bekle(300);
   const kat = await s.evaluate(() => Array.from(document.querySelectorAll('[data-a=kat]')).map(b => b.dataset.v).join(','));
-  dogru(kat === 'karisik,g,w,d', 'Tekrar: kategoriler ' + kat + ' (dikte, Hangul, kitap MP3 yok)');
+  dogru(kat === 'karisik,g,w,z,d', 'Tekrar: kategoriler ' + kat + ' (dikte, Hangul, kitap MP3 yok)');
+  dogru(await s.evaluate(() => { const b = document.querySelector('[data-a=kat][data-v=z]'), c = getComputedStyle(b.querySelector('b')).color; return /ZOR KELİMELER/.test(b.textContent) && c === getComputedStyle(document.querySelector('.kat-y.zayif') || document.body).getPropertyValue('--muhur') || /rgb\(201, 48, 41\)|rgb\(246, 110, 96\)/.test(c); }), 'ZOR KELİMELER kategorisi kırmızı yazıyla, Kelime\'nin altında');
+  // Zor kelimeler: yalnız NIKL listesinden, kitapta olmayanlar; 4 şık tek doğru, çeldiriciler de zor kelimelerden
+  await s.click('[data-a=kat][data-v=z]'); await bekle(300);
+  const zr = await s.evaluate(() => { const L = Depo.D.oturum.sorular; return [L.length, L.every(q => q.key.startsWith('z:') && Veri.W[q.key].zor), L.every(q => q.sec.length === 4 && q.sec.every(i => Veri.P.kelimeler[i].zor) && q.sec.filter(i => Veri.P.kelimeler[i].en === Veri.W[q.key].en).length === 1), Veri.P.zor.length, Veri.P.zor.every(z => !Veri.P.kelimeler.some(w => !w.zor && w.ko.replace(/\s/g, '') === z.ko))]; });
+  dogru(zr[0] === 20 && zr[1] && zr[2] && zr[3] > 1900 && zr[4], `Zor kelimeler: 20 soru, hepsi zor listeden (${zr[3]} kelime), şıklar tek doğru, kitap kelimesi yok`);
+  dogru(await s.evaluate(() => Array.from(document.querySelectorAll('.kaynak')).some(k => /NIKL kelime listesi/.test(k.textContent)) && /çeviri/.test(document.getElementById('ekran').textContent)), 'zor kelime sorusunda kaynak (NIKL) ve çeviri işareti');
+  await s.screenshot({ path: ekran('tip-zor') });
+  await cevapla(true); await s.click('[data-a=sonraki]'); await bekle(60);
+  dogru(await s.evaluate(() => Object.keys(Depo.D.yanlis).some(k => k.startsWith('z:'))), 'yanlış zor kelime Yanlışlarım\'a düştü');
+  await s.click('[data-a=kaydetCik]'); await bekle(300);
+  dogru(/zor kelime/.test(await s.textContent('.yanlis-kat')), 'Yanlışlarım kartında "zor kelime" sayısı');
+  await s.evaluate(() => { Depo.D.yanlis = {}; Object.keys(Depo.D.srs).forEach(k => { if (k.startsWith('z:')) delete Depo.D.srs[k]; }); Depo.D.log = []; Depo.kaydet(); }); await s.goto(S.url + '#/bugun'); await bekle(300);
   dogru(await s.evaluate(() => !document.querySelector('.hakim, .cubuk') && !/Sınava/.test(document.getElementById('ekran').textContent)), 'Tekrar: hâkimiyet çubukları ve sınav sayacı yok');
   // Yanlış yapılmadıysa "Kaydet ve çık" özet göstermez: hiç çözmeden ve 1 doğruyla
   await s.click('[data-a=kat][data-v=w]'); await bekle(300);

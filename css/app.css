@@ -279,6 +279,9 @@ a.buton{display:grid;place-items:center;text-decoration:none}
 .kat-y.zayif{color:var(--muhur)}
 @media (min-width:600px){.katlar{grid-template-columns:1fr 1fr}.kat.ana{grid-column:1/-1}}
 .kat.yanlis-kat{border-color:var(--muhur);border-width:2px}
+.kat.zor{border-color:var(--muhur)} .kat.zor b{color:var(--muhur);letter-spacing:.02em}
+@media (min-width:600px){.kat.zor{grid-column:1/-1}}
+.etiket.topik{background:var(--dikkatz);border-color:var(--muhur)}
 .kat.bos-kat{border-style:dashed;border-color:var(--cizgi);border-width:1.5px;min-height:0}
 audio{display:block;width:100%;margin:.25rem 0 .5rem}
 .yanlis-blok{display:grid;gap:2px}
