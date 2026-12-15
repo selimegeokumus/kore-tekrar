@@ -99,6 +99,7 @@ nav.sekme a:active{background:var(--vk1z)}
 .ok{color:var(--soluk);font-size:1.25rem}
 .aciklama-adim{height:22px;margin-top:84px;text-align:center;font-size:.875rem;color:var(--soluk);position:relative}
 .aciklama-adim span{position:absolute;left:0;right:0;opacity:0;animation:gecici 1.2s ease-out both}
+.aciklama-adim span:nth-child(2){animation-delay:1.2s}.aciklama-adim span:nth-child(3){animation-delay:2.4s}
 .aciklama-adim span:last-child{animation:kalici .4s ease-out 3.6s both}
 .tekrar{display:flex;justify-content:space-between;align-items:center}
 .ornek{border-bottom:1px solid var(--cizgi);padding:10px 0}

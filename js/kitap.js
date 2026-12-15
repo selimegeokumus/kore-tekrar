@@ -35,7 +35,7 @@
   // ——— hece ayrışması (bölüm 6): Unicode ile harflere ayırıp yeniden birleştirir ———
   var DEGISIM = { 'ㄷ': 'Son ㄷ, ㄹ olur', 'ㅂ': 'ㅂ düşer, yerine 우 gelir', 'ㅅ': 'ㅅ düşer', 'ㅎ': 'ㅎ düşer', 'ㅡ': 'ㅡ düşer', '르': '르, ㄹ + 라/러 olur', 'ㄹ': 'ㄹ düşer' };
   function ekAd(e) {
-    if (e.t === 'A') return '-아/어' + e.e.slice(1);
+    if (e.t === 'A') return '-' + (/^[았었]/.test(e.e) ? '았/었' : '아/어') + e.e.slice(1); // 었어요 → -았/었어요 (geçmiş zaman)
     if (e.t === 'E') return '-(으)' + e.e;
     return '-' + e.e;
   }
@@ -53,7 +53,7 @@
       '<div class="katman k2"><div class="adim">' + k2 + '</div></div>' +
       '<div class="katman k3"><div class="adim">' + k3 + '</div></div>' +
       '<div class="katman k4"><div class="adim">' + A.wg(hedef) + '</div></div>' +
-      '<div class="aciklama-adim"><span style="animation-delay:0s">' + esc(sozluk) + ' kökü + ' + esc(ekAd(ek)) + '</span><span style="animation-delay:1.2s">Hece harflerine ayrılır</span><span style="animation-delay:2.4s">' + esc(deg) + '</span><span>Sonuç: ' + esc(hedef) + '</span></div>' +
+      '<div class="aciklama-adim"><span>' + esc(sozluk) + ' kökü + ' + esc(ekAd(ek)) + '</span><span>Hece harflerine ayrılır</span><span>' + esc(deg) + '</span><span>Sonuç: ' + esc(hedef) + '</span></div>' +
       '</div><div class="tekrar"><small class="kaynak" style="margin:0">Örnek kitaptan</small><button class="acik" type="button" data-a="tekrarOynat">Animasyonu tekrar oynat</button></div>';
   };
   E.tekrarOynat = function (el) {

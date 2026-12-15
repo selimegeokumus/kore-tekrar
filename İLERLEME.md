@@ -186,3 +186,9 @@ Tek kaynak: `TOPIK_proje_bilgi_paketi.md`. Bölüm 0 kuralları her şeyden önc
 - **Şık türü**: Çeldirici aynı türden seçilir: "to …" (fiil/sıfat), "being …" (zor listedeki -적 sözcükleri, 64 kelime), diğerleri. Eş anlam süzgecinde "being" de atılır. Test: 40 oturumda uygunsuz çeldirici 0.
 - **Sıfırdan kurulum** (kullanıcı kararı: geçmiş silinip yeniden kurulacak): eski kayıt temizleyicileri (dinleme/dikte/eski zor yanlışları), dikte soru tipi kalıntısı, IndexedDB'deki boş `mp3` deposu kaldırıldı. Kitap paketinde `zor` artık zorunlu (2.661, sayı denetimi `Veri` ve `paket_uret`'te). Yedek biçimi aynı.
 - Testler hepsi **geçti**. Yayın JS 82,6 KB.
+
+## Düzeltme: "Animasyonu tekrar oynat"ta alt yazılar üst üste biniyordu (tamam)
+
+- **Hata** (kullanıcı gördü): Tekrar oynatma, animasyonu yeniden başlatmak için satır içi `animation`'ı sıfırlıyordu; alt yazıların gecikmesi (`animation-delay: 1.2s / 2.4s`) da satır içinde olduğundan siliniyor, üç yazı aynı anda görünüyordu. Görsel katmanların gecikmesi CSS'te olduğu için onlar bozulmuyordu.
+- **Düzeltme**: Yazı gecikmeleri CSS'e (`.aciklama-adim span:nth-child(…)`) taşındı. `animasyon_test`: alt yazılar ilk oynatmada ve tekrar oynatmada sırayla (1000 0100 0010 0001).
+- Ayrıca geçmiş zaman örneğinde ek adı "-아/어어요" yazıyordu → "-았/었어요" (짓다 → 지었어요). Dar ekran (320 px, A+) yazılarda taşma yok.

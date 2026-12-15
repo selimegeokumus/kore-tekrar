@@ -27,6 +27,14 @@ for (const az of [false, true]) {
     await s.click('[data-a=tekrarOynat]'); await s.waitForTimeout(300);
     const op = await s.evaluate(() => getComputedStyle(document.querySelector('.k1')).opacity);
     dogru(+op > 0.5, 'Tekrar oynat ilk adıma döndürüyor');
+    // Tekrar oynatınca alt yazılar da sırayla gelmeli; aynı anda en çok biri görünür (üst üste binmez)
+    const yazi = () => s.evaluate(() => [...document.querySelectorAll('.aciklama-adim span')].map(e => +getComputedStyle(e).opacity > 0.05 ? 1 : 0).join(''));
+    const ky = [await yazi()];
+    for (const ms of [1100, 1200, 1800]) { await s.waitForTimeout(ms); ky.push(await yazi()); }
+    await s.click('[data-a=tekrarOynat]'); await s.waitForTimeout(300);
+    const kt = [await yazi()];
+    for (const ms of [1100, 1200, 1800]) { await s.waitForTimeout(ms); kt.push(await yazi()); }
+    dogru(ky.join(' ') === '1000 0100 0010 0001' && kt.join(' ') === ky.join(' '), `alt yazılar sırayla, tekrar oynatınca da (${ky.join(' ')} / ${kt.join(' ')})`);
   }
 }
 await t.close(); S.kapat();
