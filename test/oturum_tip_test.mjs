@@ -20,6 +20,10 @@ export default async function ({ s, S, bekle, dogru }) {
     }
     await bekle(120);
     const muhur = await s.isVisible('.muhur');
+    if (x.tip === 'kr') {
+      const sa = await s.evaluate(q => Array.from(document.querySelectorAll('.secenekler button')).map((b, j) => { const m = b.querySelector('.sik-anlam'); return !!m && m.textContent.startsWith(Veri.P.kelimeler[q.sec[j]].en); }), x);
+      if (!sa.every(Boolean)) sonuc['kr-sik-anlam'] = false; else sonuc['kr-sik-anlam'] = sonuc['kr-sik-anlam'] !== false;
+    }
     const key = x.tip + (yanlis ? '-yanlis' : '-dogru');
     if (!gorulen[key]) { gorulen[key] = 1; await s.screenshot({ path: ekran(key), fullPage: true }); }
     const ok = yanlis ? !muhur && await s.isVisible('#geri .yanlis, #geri .dogru-sira, #geri p') : muhur;
@@ -62,6 +66,7 @@ export default async function ({ s, S, bekle, dogru }) {
     dogru(gorulen[t + '-dogru'] && sonuc[t + '-dogru'], `${t}: doğru cevap → mühür`);
     dogru((gorulen[t + '-yanlis'] && sonuc[t + '-yanlis']), `${t}: yanlış cevap → fark + doğrusu`);
   }
+  dogru(sonuc['kr-sik-anlam'] === true, 'kr: cevaptan sonra her Korece şıkkın İngilizcesi görünür');
   dogru(!Object.keys(sonuc).some(k => k.startsWith('kaynak-')), 'her soruda kaynak etiketi: ' + Object.keys(sonuc).filter(k => k.startsWith('kaynak-')).join(','));
   // soruda_kullanma ve tip_yanlis hiçbir soruda yok
   const yasak = await s.evaluate(() => { return Object.values(Veri.C).filter(c => c.soruda_kullanma).map(c => c.id); });

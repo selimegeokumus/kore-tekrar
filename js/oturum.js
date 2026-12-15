@@ -446,6 +446,8 @@
     if (durum.secim != null && bs[durum.secim]) bs[durum.secim].classList.add(ok ? 'dogru-sec' : 'yanlis-sec');
     if (!ok && x.tip === 'ts') bs[A.topikSoru(x.key).dogru - 1].classList.add('dogru-sec');
     if (!ok && (x.tip === 'km' || x.tip === 'kr')) x.sec.forEach(function (i, j) { if (V.P.kelimeler[i].en === V.W[x.key].en) bs[j].classList.add('dogru-sec'); });
+    // Korece şıklar: cevaptan sonra her şıkkın kitaptaki anlamı (İngilizce, ayar açıksa Türkçe) görünür
+    if (x.tip === 'kr') x.sec.forEach(function (i, j) { var v = V.P.kelimeler[i]; bs[j].insertAdjacentHTML('beforeend', '<small class="sik-anlam">' + esc(v.en) + (D().ayar.tr && v.tr ? ' · ' + esc(v.tr) : '') + '</small>'); });
     document.getElementById('geri').innerHTML = geri;
     document.getElementById('dugmeler').innerHTML = '<button class="buton" type="button" data-a="sonraki">Sonraki</button>';
     var b = document.querySelector('[data-a=sonraki]'); if (b) b.focus();

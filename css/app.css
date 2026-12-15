@@ -132,6 +132,7 @@ nav.sekme a:active{background:var(--vk1z)}
 .secenekler button.dogru-sec{border:2.5px solid var(--murekkep);box-shadow:inset 4px 0 0 var(--vk2)}
 .secenekler button.yanlis-sec{border:2.5px dashed var(--dikkat)}
 .secenekler small{display:block;font-weight:500;color:var(--soluk);font-size:.875rem}
+.secenekler small.sik-anlam{font-family:var(--ui);font-size:.8125rem;line-height:1.3;margin-top:4px}
 .kart{border:1.5px solid var(--cizgi);border-radius:14px;padding:1.5rem 1rem;text-align:center;margin:.5rem 0 1rem;min-height:9rem;display:grid;place-items:center;animation:cevir .35s ease-out both}
 .kart .buyuk{font:700 2.25rem/1.3 var(--han)}
 @keyframes cevir{from{transform:perspective(600px) rotateY(80deg);opacity:0}to{transform:none;opacity:1}}

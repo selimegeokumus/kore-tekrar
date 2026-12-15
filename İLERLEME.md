@@ -151,3 +151,7 @@ Tek kaynak: `TOPIK_proje_bilgi_paketi.md`. Bölüm 0 kuralları her şeyden önc
 - **Hata** (gerçek iPhone'da görüldü): Ana ekran simgesi uygulamayı `#/bugun` ile açar (manifest `start_url`). Paketler indikten sonra kod `location.hash = '#/bugun'` yapıyordu; adres zaten bu olduğu için `hashchange` olmadı ve ekran "Yüklendi." yazısıyla şifre ekranında kaldı (paketler aslında kaydedilmişti; uygulamayı kapatıp açınca açılıyordu).
 - **Düzeltme**: `bugune()` adres aynıysa ekranı elle çizer. Kitap paketi indiği halde sınav paketi inmezse de uygulamaya geçilir, uyarı verilir (Ayarlar → Paketleri yeniden indir).
 - `cevrimdisi_test` artık `#/bugun` adresiyle açıyor ve şifreden sonra Tekrar ekranını bekliyor (eski kodda bu test takılıyor). Hepsi **geçti**.
+
+## Ek: Korece şıklarda cevaptan sonra anlamlar (tamam)
+
+- "Korecesi hangisi?" (`kr`) sorusunda cevap verildikten sonra (doğru ya da yanlış) her Korece şıkkın altında kitabın İngilizcesi görünür; Türkçe kelime anlamı ayarı açıksa yanında Türkçesi ("to meet · buluşmak"). Cevaptan önce görünmez. `oturum_tip_test` her `kr` sorusunda dört şıkkı denetliyor; hepsi **geçti**.
