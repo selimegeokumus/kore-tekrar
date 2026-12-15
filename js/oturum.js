@@ -97,7 +97,7 @@
   // İki kitap da bitti (kullanıcı isteği): kitap sırası, ünite kilidi, günlük hedef yok.
   // Kategori seçilir (kelime, gramer…); önce o kategoride vadesi gelenler (yanlış yapılanlar geri gelir), kalan yer rastgele.
   var KAT = [
-    ['karisik', 'Karışık', 'Gramer, kelime, diyalog', 'gwd'],
+    ['karisik', 'Karışık', 'Gramer, kelime, zor kelime, diyalog; rastgele', 'gwzd'],
     ['g', 'Gramer', 'Boşluk, çekim, tablo, ayırt etme', 'g'],
     ['w', 'Kelime', 'Çoktan seçmeli, iki yönlü', 'w'],
     ['z', 'ZOR KELİMELER', 'TOPIK II kelime listesi, İngilizce anlamlı', 'z'],
@@ -109,16 +109,16 @@
     var H = havuz();
     var uygun = function (o) { return K[3].indexOf(o.t) >= 0; };
     var secilen = A.karistir(H.filter(function (o) { return uygun(o) && d.srs[o.key] && d.srs[o.key].d <= bugun; })).slice(0, Math.ceil(n / 2));
-    // Karışıkta türler sırayla gelir: 7 yerde gramer 3, kelime 3, diyalog 1
-    var tur = {};
-    // Her türde: hiç görülmeyenler, sonra en uzun süredir görülmeyenler (eşitlikte rastgele); kuyruğun sonundan alınır
-    A.karistir(H.filter(function (o) { return uygun(o) && secilen.indexOf(o) < 0; }))
-      .sort(function (a, b) { return gorulme(b) - gorulme(a); })
-      .forEach(function (o) { (tur[o.t] = tur[o.t] || []).push(o); });
-    var DONGU = K[0] === 'karisik' ? 'gwgwdgw' : K[3];
-    for (var k = 0, bos = 0; secilen.length < n && bos < DONGU.length; k++) {
-      var t = tur[DONGU[k % DONGU.length]];
-      if (t && t.length) { secilen.push(t.pop()); bos = 0; } else bos++;
+    var tur = {}, kar = K[0] === 'karisik';
+    // Her türde: hiç görülmeyenler, sonra en uzun süredir görülmeyenler (eşitlikte rastgele); kuyruğun sonundan alınır.
+    // Karışık tamamen rastgele (kullanıcı isteği): her soru için tür rastgele (gramer, kelime, zor kelime, diyalog eşit şans), o türden rastgele öğe.
+    var adaylar = A.karistir(H.filter(function (o) { return uygun(o) && secilen.indexOf(o) < 0; }));
+    if (!kar) adaylar.sort(function (a, b) { return gorulme(b) - gorulme(a); });
+    adaylar.forEach(function (o) { (tur[o.t] = tur[o.t] || []).push(o); });
+    while (secilen.length < n) {
+      var T = Object.keys(tur).filter(function (x) { return tur[x].length; });
+      if (!T.length) break;
+      secilen.push(tur[rastgele(T)].pop());
     }
     // Karıştırma: seçilen gramerin karıştırılan ikizi de gelir (bölüm 1B.3)
     secilen.slice().forEach(function (o) {
@@ -223,7 +223,8 @@
 
   // ——— Tekrar ekranı: kategoriler ———
   function katSayi(H, K) { return H.filter(function (o) { return K[3].indexOf(o.t) >= 0; }).length; }
-  // Tur sayacı: tur başından beri en az bir kez cevaplanan öğe / kategorideki öğe. Hepsi görülünce yeni tur, sayaç 0.
+  // Sayaç: kaç farklı öğe yapıldı / kategorideki öğe (10 soru çözünce 10, 20 daha çözünce 30; aynı öğe iki kez gelirse bir kez sayılır).
+  // Hepsi yapılınca sıfırdan başlar (tur başlangıcı yenilenir).
   // Ayrı sayaç tutulmaz: öğenin son görülme zamanı (srs.s) tur başlangıcıyla karşılaştırılır.
   function katTur(H, K) {
     var d = D(), t = d.tur[K[0]] || { b: 0, n: 1 }, L = H.filter(function (o) { return K[3].indexOf(o.t) >= 0; });
@@ -254,10 +255,10 @@
     s += '<div class="katlar">' + (yn ? '<div class="yanlis-blok"><button class="kat yanlis-kat" type="button" data-a="kat" data-v="yanlis"><span><b>Yanlışlarım · ' + yn + '</b><small>' + yanlisOzet() + '</small></span></button><a class="acik" href="#/yanlislar">Listeyi gör</a></div>' :
       '<div class="kat yanlis-kat bos-kat"><span><b>Yanlışlarım</b><small>Yanlış yaptığın her soru buraya düşer; iki kez üst üste doğru yapınca çıkar.</small></span></div>') + KAT.map(function (K) {
       if (!katSayi(H, K)) return '';
-      var y = katYuzde(K), t = katTur(H, K);
+      var y = katYuzde(K), t = K[0] === 'karisik' ? null : katTur(H, K);
       return '<button class="kat' + (K[0] === 'karisik' ? ' ana' : K[0] === 'z' ? ' zor' : '') + '" type="button" data-a="kat" data-v="' + K[0] + '"><span><b>' + K[1] + '</b><small>' + K[2] + '</small>' +
-        '<small class="sayac" aria-label="' + (t.tur > 1 ? t.tur + '. tur, ' : '') + t.top + ' öğeden ' + t.n + ' tanesi bu turda yapıldı"><strong>' + t.n + '</strong> / ' + t.top + (t.tur > 1 ? ' · ' + t.tur + '. tur' : '') + '</small></span>' + (y == null ? '' : '<span class="sayi kat-y' + (y < 60 ? ' zayif' : '') + '" aria-label="son cevaplarda doğru oranı">%' + y + '</span>') + '</button>';
-    }).join('') + '</div><p class="not" id="bos-not" role="status"></p><p class="kaynak">Sayaç: bu turda yaptığın / toplam; hepsini yapınca yeni tur başlar, sayaç sıfırdan sayar. Yüzdeler: son cevaplarındaki doğru oranı. Yanlış yaptıkların ertesi gün öncelikle geri gelir.</p></div>';
+        (t ? '<small class="sayac" aria-label="' + t.top + ' öğeden ' + t.n + ' tanesi yapıldı"><strong>' + t.n + '</strong> / ' + t.top + '</small>' : '') + '</span>' + (y == null ? '' : '<span class="sayi kat-y' + (y < 60 ? ' zayif' : '') + '" aria-label="son cevaplarda doğru oranı">%' + y + '</span>') + '</button>';
+    }).join('') + '</div><p class="not" id="bos-not" role="status"></p><p class="kaynak">Yüzdeler: son cevaplarındaki doğru oranı. Yanlış yaptıkların ertesi gün öncelikle geri gelir.</p></div>';
     A.ciz(s);
   };
   function baslat(kat) {

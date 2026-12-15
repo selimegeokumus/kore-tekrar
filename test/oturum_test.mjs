@@ -70,16 +70,19 @@ export default async function ({ s, S, bekle, dogru }) {
   const s0 = await say('d'), sw0 = await say('w');
   dogru(/^0 \/ 56$/.test(s0) && /^0 \/ 1126$/.test(sw0), 'tur sayacı başta 0: Diyalog ' + s0 + ', Kelime ' + sw0);
   await s.click('[data-a=kat][data-v=d]'); await bekle(300); await coz(3, false); await s.click('[data-a=kaydetCik]'); await bekle(300);
-  const s1 = await say('d'), sk1 = await say('karisik');
-  dogru(/^3 \/ 56$/.test(s1) && /^3 \/ 1263$/.test(sk1), '3 diyalog çözüp çıkınca: Diyalog ' + s1 + ', Karışık ' + sk1);
+  const s1 = await say('d');
+  dogru(/^3 \/ 56$/.test(s1) && await s.evaluate(() => !document.querySelector('[data-a=kat][data-v=karisik] .sayac')), '3 diyalog çözüp çıkınca: Diyalog ' + s1 + '; Karışık kartında sayaç yok');
+  await s.click('[data-a=kat][data-v=d]'); await bekle(300); await coz(5, false); await s.click('[data-a=kaydetCik]'); await bekle(300);
+  dogru(/^8 \/ 56$/.test(await say('d')), 'yeniden girip 5 daha: sayaç birikiyor (' + await say('d') + ')');
+  dogru(await s.evaluate(() => !/Sayaç|tur/.test(document.querySelector('#ekran > .ekran > .kaynak:last-child, .ekran > p.kaynak:last-of-type').textContent)), 'alttaki sayaç notu yok');
   await s.click('[data-a=kat][data-v=d]'); await bekle(300);
   const yeni = await s.evaluate(() => Depo.D.oturum.sorular.slice(0, 20).filter(q => !Depo.D.srs[q.key]).length);
   dogru(yeni === 20, 'yeni oturum önce bu turda yapılmamışlardan: ' + yeni + '/20');
   await s.evaluate(() => { const t = Date.now(); Object.keys(Veri.D).forEach(k => { Depo.D.srs[k] = { k: 2, n: 1, d: App.gunNo() + 2, s: t }; }); Depo.D.oturum = null; Depo.kaydet(); }); await s.goto(S.url + '#/bugun'); await bekle(300);
   const s2 = await say('d');
-  dogru(/^0 \/ 56 · 2\. tur$/.test(s2), 'hepsi yapılınca sayaç sıfırlandı: ' + s2);
+  dogru(/^0 \/ 56$/.test(s2), 'hepsi yapılınca sayaç sıfırlandı: ' + s2);
   await s.click('[data-a=kat][data-v=d]'); await bekle(300); await coz(1, false); await s.click('[data-a=kaydetCik]'); await bekle(300);
-  dogru(/^1 \/ 56 · 2\. tur$/.test(await say('d')), 'yeni turda sayaç yeniden artıyor');
+  dogru(/^1 \/ 56$/.test(await say('d')), 'sıfırlandıktan sonra sayaç yeniden artıyor');
   await s.screenshot({ path: ekran('tur-sayac') });
   await s.evaluate(() => { Depo.D.srs = {}; Depo.D.tur = {}; Depo.D.log = []; Depo.D.yanlis = {}; Depo.D.oturum = null; Depo.kaydet(); }); await s.goto(S.url + '#/bugun'); await bekle(300);
   dogru(await s.evaluate(() => !document.querySelector('.hakim, .cubuk') && !/Sınava/.test(document.getElementById('ekran').textContent)), 'Tekrar: hâkimiyet çubukları ve sınav sayacı yok');
@@ -204,7 +207,12 @@ export default async function ({ s, S, bekle, dogru }) {
   // Karışık
   await s.goto(S.url + '#/bugun'); await bekle(300);
   await s.click('[data-a=kat][data-v=karisik]'); await bekle(300);
-  const kr = await s.evaluate(() => { const L = Depo.D.oturum.sorular; return [L.length, new Set(L.map(q => q.tip)).size, L.every(q => /^(g|w|d):/.test(q.key))]; });
+  const kr = await s.evaluate(() => { const L = Depo.D.oturum.sorular; return [L.length, new Set(L.map(q => q.tip)).size, L.every(q => /^(g|w|z|d):/.test(q.key))]; });
+  // Karışık tamamen rastgele: 30 grupta dört tür de geliyor (zor kelimeler dahil), sıra kalıplı değil
+  const kd = await s.evaluate(() => { const say = { g: 0, w: 0, z: 0, d: 0 }, desen = new Set(); const o0 = Depo.D.oturum;
+    for (let i = 0; i < 30; i++) { const L = App.olustur('karisik').sorular; L.forEach(q => say[q.key[0]]++); desen.add(L.slice(0, 7).map(q => q.key[0]).join('')); }
+    Depo.D.oturum = o0; return [say, desen.size]; });
+  dogru(['g', 'w', 'z', 'd'].every(k => kd[0][k] > 60) && kd[1] > 20, `Karışık rastgele: ${JSON.stringify(kd[0])}, 30 grupta ${kd[1]} farklı sıra`);
   dogru(kr[0] >= 20 && kr[0] <= 23 && kr[1] >= 4 && kr[2], `Karışık: ilk grup ${kr[0]} soru (20 + karıştırılan ikizler), ${kr[1]} tip, dikte/Hangul/MP3 yok`);
   await coz(25, false);
   dogru(await s.evaluate(() => location.hash === '#/oturum' && Depo.D.oturum.top === 25 && !!App.oturumSoru()), 'Karışık: 25 cevaptan sonra da sürüyor');

@@ -192,3 +192,9 @@ Tek kaynak: `TOPIK_proje_bilgi_paketi.md`. Bölüm 0 kuralları her şeyden önc
 - **Hata** (kullanıcı gördü): Tekrar oynatma, animasyonu yeniden başlatmak için satır içi `animation`'ı sıfırlıyordu; alt yazıların gecikmesi (`animation-delay: 1.2s / 2.4s`) da satır içinde olduğundan siliniyor, üç yazı aynı anda görünüyordu. Görsel katmanların gecikmesi CSS'te olduğu için onlar bozulmuyordu.
 - **Düzeltme**: Yazı gecikmeleri CSS'e (`.aciklama-adim span:nth-child(…)`) taşındı. `animasyon_test`: alt yazılar ilk oynatmada ve tekrar oynatmada sırayla (1000 0100 0010 0001).
 - Ayrıca geçmiş zaman örneğinde ek adı "-아/어어요" yazıyordu → "-았/었어요" (짓다 → 지었어요). Dar ekran (320 px, A+) yazılarda taşma yok.
+
+## Değişiklik: Karışık tamamen rastgele (zor kelimeler dahil), sayaç sadeleşti (tamam)
+
+- **Karışık**: Gramer, kelime, zor kelime ve diyalogdan; her soru için tür rastgele (dördü eşit şans), o türden rastgele öğe. Sabit sıra (eski 7'lik desen) ve "önce görülmeyenler" Karışık'ta yok; diğer kategorilerde aynen. Vadesi gelen yanlışlar ve karıştırılan gramer ikizi aynen. Test: 30 grupta dört tür de 140+ kez, 30 grupta 30 farklı sıra.
+- **Sayaç**: Karışık kartında yok. Diğerlerinde "kaç farklı öğe yapıldı / toplam": 10 soru → 10, sonra 20 daha → 30 (aynı öğe tekrar gelirse bir kez). Hepsi yapılınca sessizce 0'dan başlar; "N. tur" yazısı ve Tekrar ekranının altındaki sayaç açıklaması kaldırıldı.
+- Testler hepsi **geçti**.
